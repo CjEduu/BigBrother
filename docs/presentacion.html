@@ -438,6 +438,165 @@
   .docs .card:hover { border-color: var(--blue); transform: translateY(-3px); }
   .docs .card .mono { font-size: 13px; color: var(--blue); }
   .docs .card p { font-size: 14px; margin-top: 4px; }
+
+  /* 21. Live Webcam Pipeline Demo */
+  .demo-slide { padding: 30px 42px 40px; }
+  .demo-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 auto; }
+  .demo-top h2 { font-size: 29px; white-space: nowrap; }
+  .demo-actions { display: flex; align-items: center; gap: 8px; }
+  .demo-st {
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    padding: 6px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .demo-st.ok { color: var(--ok); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+  .demo-st.err { color: var(--err); border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.08); }
+  .dbtn {
+    font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--fg);
+    background: var(--card2); border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 13px; cursor: pointer; white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s, opacity 0.2s;
+  }
+  .dbtn:hover:not(:disabled) { border-color: var(--blue); background: rgba(110,168,255,0.16); }
+  .dbtn:active:not(:disabled) { transform: scale(0.97); }
+  .dbtn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .dbtn.pri { background: rgba(110,168,255,0.18); border-color: rgba(110,168,255,0.55); color: #fff; }
+  .dbtn.pri.live { background: rgba(248,113,113,0.18); border-color: rgba(248,113,113,0.55); }
+  .dbtn.ok { background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.5); color: #d6ffef; }
+
+  .demo-grid {
+    margin-top: 12px; flex: 1; min-height: 0;
+    display: grid; grid-template-columns: 332px 1fr; gap: 14px;
+  }
+  .demo-left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .cam-box {
+    position: relative; width: 332px; height: 364px; flex: 0 0 auto;
+    border-radius: 16px; overflow: hidden; background: #070b15;
+    border: 1px solid var(--line); box-shadow: 0 18px 46px -22px rgba(0,0,0,0.85);
+  }
+  .cam-box.face-ok { border-color: rgba(52,211,153,0.6); box-shadow: 0 0 0 1px rgba(52,211,153,0.25), 0 18px 46px -22px rgba(52,211,153,0.35); }
+  .cam-box.face-no { border-color: rgba(248,113,113,0.5); }
+  .cam-box video, .cam-box canvas.still {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .cam-box video { transform: scaleX(-1); }
+  .cam-box canvas.still { display: none; }
+  .cam-box.show-still canvas.still { display: block; }
+  .cam-guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .cam-ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 28px; color: var(--muted); font-size: 13.5px; line-height: 1.45;
+    background: radial-gradient(circle at 50% 44%, rgba(110,168,255,0.09), rgba(6,8,14,0.75));
+  }
+  .cam-ph b { color: #fff; font-size: 15px; margin-bottom: 5px; }
+  .cam-box.has-feed .cam-ph { display: none; }
+  .cam-hud {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 11px; border-radius: 10px;
+    background: rgba(6,8,14,0.82); border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px); font-family: var(--mono); font-size: 11px; color: #cfd6e4;
+  }
+  .cam-hud .ldot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex: 0 0 auto; }
+  .cam-hud.ok .ldot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .cam-hud.no .ldot { background: var(--err); box-shadow: 0 0 8px var(--err); }
+  .cam-flash {
+    position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease-out;
+  }
+  .cam-flash.on { opacity: 0.55; transition: none; }
+
+  .ver-card {
+    flex: 1; min-height: 0; padding: 13px 15px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .ver-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; color: #fff; }
+  .ver-h .tag { font-size: 10px; padding: 2px 8px; }
+  .ver-mid { display: flex; align-items: center; gap: 10px; }
+  .vthumb {
+    width: 54px; height: 54px; border-radius: 9px; background: #0a0f1d;
+    border: 1px solid var(--line); display: block; flex: 0 0 auto;
+  }
+  .ver-stat { flex: 1; min-width: 0; }
+  .ver-stat .vsc { font-family: var(--mono); font-size: 23px; font-weight: 700; line-height: 1.05; }
+  .ver-stat .vsub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .ver-bar { position: relative; height: 10px; border-radius: 999px; background: var(--card2); overflow: hidden; }
+  .ver-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--blue); transition: width 0.45s var(--ease), background 0.3s; }
+  .ver-bar .thr { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 6px #fff; }
+  .ver-note { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+  .demo-right {
+    display: grid; grid-template-rows: 214px 1fr; gap: 12px; min-height: 0;
+  }
+  .demo-row1 { display: grid; grid-template-columns: 336px 1fr; gap: 12px; min-height: 0; }
+  .demo-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+  .dcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 13px 15px; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .dcard-h {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px; flex: 0 0 auto;
+  }
+  .dcard-h .ttl { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: #fff; }
+  .st-num {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    background: rgba(110,168,255,0.16); color: var(--blue); border: 1px solid rgba(110,168,255,0.35);
+  }
+  .dcard-h .tag { font-size: 10px; padding: 2px 8px; }
+
+  .pair128 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; align-items: center; }
+  .im-slot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .im-slot canvas {
+    width: 134px; height: 134px; border-radius: 10px; background: #080c17;
+    border: 1px solid var(--line); display: block; image-rendering: pixelated;
+  }
+  .im-slot span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .mlbp-stage { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 0; }
+  .mlbp-big-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 auto; }
+  .mlbp-big-wrap canvas {
+    width: 134px; height: 134px; border-radius: 10px; background: #080c17;
+    border: 1px solid rgba(94,234,212,0.45); display: block; image-rendering: pixelated;
+  }
+  .mlbp-big-wrap span { font-family: var(--mono); font-size: 11px; color: var(--cyan); }
+  .mlbp-scales {
+    flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .sc-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 3px 4px; border-radius: 9px; background: rgba(255,255,255,0.025);
+    border: 1px solid var(--line); cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  .sc-tile:hover { border-color: rgba(110,168,255,0.5); }
+  .sc-tile.on { border-color: var(--cyan); background: rgba(94,234,212,0.1); }
+  .sc-tile canvas { width: 50px; height: 50px; border-radius: 5px; background: #080c17; display: block; image-rendering: pixelated; }
+  .sc-tile span { font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+  .sc-tile.on span { color: var(--cyan); font-weight: 700; }
+
+  .dkpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 9px; flex: 0 0 auto; }
+  .dkpi {
+    padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+  }
+  .dkpi .k { font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+  .dkpi .v { font-family: var(--mono); font-size: 16.5px; font-weight: 700; color: #fff; margin-top: 2px; }
+
+  .dchart {
+    width: 100%; height: 92px; border-radius: 10px; background: #070b15;
+    border: 1px solid var(--line); display: block; flex: 0 0 auto;
+  }
+  .dnums {
+    margin-top: 9px; flex: 1; min-height: 0; overflow: hidden;
+    padding: 9px 11px; border-radius: 10px; background: rgba(4,7,14,0.85);
+    border: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px;
+    line-height: 1.55; color: #a7c5f0; white-space: pre-wrap;
+  }
+  .dnums b { color: var(--cyan); font-weight: 700; }
+  .dnums .dm { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -952,11 +1111,152 @@
     </div>
   </section>
 
+  <!-- ============ 21 · DEMO REAL EN VIVO ============ -->
+  <section class="slide demo-slide" id="demoSlide">
+    <div class="demo-top">
+      <h2>Demo en vivo · Pipeline real</h2>
+      <div class="demo-actions">
+        <span class="demo-st" id="demoStatus">Cargando pesos reales…</span>
+        <button class="dbtn pri" id="btnCam">Activar cámara</button>
+        <button class="dbtn ok" id="btnCap" disabled>Capturar (C)</button>
+        <button class="dbtn" id="btnRef" disabled>Fijar ref.</button>
+        <button class="dbtn" id="btnVini">Demo Vinícius</button>
+      </div>
+    </div>
+
+    <div class="demo-grid">
+      <div class="demo-left">
+        <div class="cam-box" id="camBox">
+          <video id="demoVid" autoplay playsinline muted></video>
+          <canvas id="demoStill" class="still" width="332" height="364"></canvas>
+          <svg class="cam-guide" viewBox="0 0 332 364" aria-hidden="true">
+            <defs>
+              <mask id="demoCropMask">
+                <rect width="332" height="364" fill="white"/>
+                <rect x="59" y="62" width="214" height="214" rx="14" fill="black"/>
+              </mask>
+            </defs>
+            <rect width="332" height="364" fill="rgba(4,7,14,0.52)" mask="url(#demoCropMask)"/>
+            <rect x="59" y="62" width="214" height="214" rx="14" fill="none" stroke="rgba(110,168,255,0.72)" stroke-width="1.6" stroke-dasharray="6 5"/>
+            <path d="M59 86 V62 H83 M249 62 H273 V86 M59 252 V276 H83 M249 276 H273 V252" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="166" cy="171" rx="76" ry="94" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <!-- 5 canonical landmarks (_TEMPLATE: eyes 0.31/0.69 @ 0.38, nose 0.50 @ 0.56, mouth 0.35..0.65 @ 0.78) -->
+            <g stroke="rgba(94,234,212,0.72)" stroke-width="1.25">
+              <line x1="117" y1="143.3" x2="133" y2="143.3"/><line x1="125.3" y1="135.3" x2="125.3" y2="151.3"/>
+              <line x1="199" y1="143.3" x2="215" y2="143.3"/><line x1="206.7" y1="135.3" x2="206.7" y2="151.3"/>
+              <circle cx="166" cy="181.8" r="2.2" fill="#5eead4" stroke="none"/>
+              <line x1="138" y1="228.9" x2="194" y2="228.9" stroke="rgba(94,234,212,0.45)"/>
+            </g>
+            <text x="166" y="49" text-anchor="middle" fill="#b7f0ff" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="1.2">ALINEA LOS OJOS EN LAS CRUCES</text>
+          </svg>
+          <div class="cam-ph">
+            <b>Cámara lista para demo real</b>
+            Pulsa <code>Activar cámara</code> y coloca la cara en el marco, o prueba ahora con <code>Demo Vinícius</code>.
+          </div>
+          <div class="cam-hud" id="camHud">
+            <span style="display:flex;align-items:center;gap:7px"><i class="ldot"></i><span id="camHudTxt">Sin señal · 128×128 ROI</span></span>
+            <span id="camHudF">—</span>
+          </div>
+          <div class="cam-flash" id="camFlash"></div>
+        </div>
+
+        <div class="ver-card">
+          <div class="ver-h">
+            <span>Verificación 1:1 · Coseno 300D</span>
+            <span class="tag blue" id="verBadge">SIN REF.</span>
+          </div>
+          <div class="ver-mid">
+            <canvas class="vthumb" id="refThumb" width="64" height="64"></canvas>
+            <canvas class="vthumb" id="curThumb" width="64" height="64"></canvas>
+            <div class="ver-stat">
+              <div class="vsc" id="verScore">—</div>
+              <div class="vsub">τ(1:1) = 0,2172 · FAR 0,1%</div>
+            </div>
+          </div>
+          <div class="ver-bar"><i id="verBar"></i><span class="thr" style="left:60.86%" title="τ = 0,2172"></span></div>
+          <div class="ver-note" id="verNote">Captura una cara y pulsa <b>Fijar ref.</b> para comparar en vivo otra captura contra esa plantilla.</div>
+        </div>
+      </div>
+
+      <div class="demo-right">
+        <div class="demo-row1">
+          <div class="dcard">
+            <div class="dcard-h">
+              <span class="ttl"><span class="st-num">01</span>Recorte &amp; Ecualización</span>
+              <span class="tag blue">128×128</span>
+            </div>
+            <div class="pair128">
+              <div class="im-slot">
+                <canvas id="dCrop" width="128" height="128"></canvas>
+                <span>ROI alineado</span>
+              </div>
+              <div class="im-slot">
+                <canvas id="dEq" width="128" height="128"></canvas>
+                <span>equalizeHist + 8×8</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dcard">
+            <div class="dcard-h">
+              <span class="ttl"><span class="st-num">02</span>Mapas MLBP (P=8, R=1..6)</span>
+              <span class="tag ok">nri_uniform · 59 bins</span>
+            </div>
+            <div class="mlbp-stage">
+              <div class="mlbp-big-wrap">
+                <canvas id="dLbpBig" width="128" height="128"></canvas>
+                <span id="dMapLbl">Mapa R = 2 px</span>
+              </div>
+              <div class="mlbp-scales" id="dScales">
+                <button type="button" class="sc-tile" data-r="1"><canvas id="dR1" width="128" height="128"></canvas><span>R = 1</span></button>
+                <button type="button" class="sc-tile on" data-r="2"><canvas id="dR2" width="128" height="128"></canvas><span>R = 2</span></button>
+                <button type="button" class="sc-tile" data-r="3"><canvas id="dR3" width="128" height="128"></canvas><span>R = 3</span></button>
+                <button type="button" class="sc-tile" data-r="4"><canvas id="dR4" width="128" height="128"></canvas><span>R = 4</span></button>
+                <button type="button" class="sc-tile" data-r="5"><canvas id="dR5" width="128" height="128"></canvas><span>R = 5</span></button>
+                <button type="button" class="sc-tile" data-r="6"><canvas id="dR6" width="128" height="128"></canvas><span>R = 6</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-row2">
+          <div class="dcard">
+            <div class="dcard-h">
+              <span class="ttl"><span class="st-num">03</span>Números pre-filtro</span>
+              <span class="tag blue" id="dFaceTag">22.656 floats</span>
+            </div>
+            <div class="dkpis">
+              <div class="dkpi"><div class="k">Faceness (&gt;-3,59)</div><div class="v" id="dFaceScore">—</div></div>
+              <div class="dkpi"><div class="k">Uniformes</div><div class="v" id="dUniPct">—</div></div>
+              <div class="dkpi"><div class="k">Ruido (bin 58)</div><div class="v" id="dNoisePct">—</div></div>
+            </div>
+            <canvas class="dchart" id="dHist" width="388" height="92"></canvas>
+            <div class="dnums" id="dRawNums"><span class="dm">Esperando captura… aquí aparecerá el vector crudo MLBP (6×64×59 = 22.656 floats), la salida √x·w+b del filtro Faceness y las frecuencias por celda antes de PCA+LDA.</span></div>
+          </div>
+
+          <div class="dcard">
+            <div class="dcard-h">
+              <span class="ttl"><span class="st-num">04</span>Plantilla final (√x → PCA → LDA)</span>
+              <span class="tag ok" id="dTime">300D · L2 = 1</span>
+            </div>
+            <div class="dkpis">
+              <div class="dkpi"><div class="k">Salida</div><div class="v">300D</div></div>
+              <div class="dkpi"><div class="k">Norma ‖v‖₂</div><div class="v" id="dNorm">—</div></div>
+              <div class="dkpi"><div class="k">Compresión</div><div class="v">75,5×</div></div>
+            </div>
+            <canvas class="dchart" id="dEmb" width="388" height="92"></canvas>
+            <div class="dnums" id="dEmbNums"><span class="dm">Esperando captura… aquí aparecerán las 300 dimensiones finales proyectadas con los pesos reales de BigBrother (mlbp_projection.npz) y su huella SHA-256.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <div id="progress"></div>
 <div id="brand">BigBrother · MLBP</div>
-<button id="counter" title="Índice de diapositivas (O)"><b>01</b> / 20</button>
+<button id="counter" title="Índice de diapositivas (O)"><b>01</b> / 21</button>
 <div id="navbtns"><button id="bPrev" aria-label="Anterior" title="Anterior (←)">←</button><button id="bNext" aria-label="Siguiente" title="Siguiente (→)">→</button></div>
 <div id="overview" aria-hidden="true">
   <div class="ov-head">
@@ -1068,6 +1368,7 @@
     if (slides[n].querySelector("#mlbpCanvas")) drawMlbp();
     if (slides[n].querySelector("#iodSvg")) drawIod();
     if (heroCtrl) heroCtrl.setActive(n === 0);
+    if (demoCtrl) demoCtrl.setActive(slides[n].id === "demoSlide");
   }
   function next() { go(cur + 1); }
   function prev() { go(cur - 1); }
@@ -1087,6 +1388,9 @@
     if (ov.classList.contains("open")) {
       if (k === "Escape" || k === "o" || k === "O" || k === "g" || k === "G") { e.preventDefault(); toggleOv(false); }
       return;
+    }
+    if ((k === "c" || k === "C") && slides[cur] && slides[cur].id === "demoSlide" && demoCtrl) {
+      e.preventDefault(); demoCtrl.capture(); return;
     }
     if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "ArrowDown" || k === "Enter") {
       e.preventDefault(); lb.classList.remove("open"); next();
@@ -1682,6 +1986,784 @@
         active = !!on;
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         if (active) rafId = requestAnimationFrame(loop);
+      }
+    };
+  })();
+
+  // ================= LIVE WEBCAM BIOMETRIC PIPELINE DEMO (SLIDE 21) =================
+  var demoCtrl = (function () {
+    var slideEl = document.getElementById("demoSlide");
+    if (!slideEl) return null;
+
+    var elSt = document.getElementById("demoStatus");
+    var btnCam = document.getElementById("btnCam");
+    var btnCap = document.getElementById("btnCap");
+    var btnRef = document.getElementById("btnRef");
+    var btnVini = document.getElementById("btnVini");
+    var camBox = document.getElementById("camBox");
+    var vid = document.getElementById("demoVid");
+    var cvStill = document.getElementById("demoStill");
+    var camHud = document.getElementById("camHud");
+    var camHudTxt = document.getElementById("camHudTxt");
+    var camHudF = document.getElementById("camHudF");
+    var camFlash = document.getElementById("camFlash");
+
+    var cvCrop = document.getElementById("dCrop");
+    var cvEq = document.getElementById("dEq");
+    var cvLbpBig = document.getElementById("dLbpBig");
+    var elMapLbl = document.getElementById("dMapLbl");
+    var scTiles = Array.prototype.slice.call(document.querySelectorAll("#dScales .sc-tile"));
+    var cvScales = [1, 2, 3, 4, 5, 6].map(function (r) { return document.getElementById("dR" + r); });
+
+    var elFaceTag = document.getElementById("dFaceTag");
+    var elFaceScore = document.getElementById("dFaceScore");
+    var elUniPct = document.getElementById("dUniPct");
+    var elNoisePct = document.getElementById("dNoisePct");
+    var cvHist = document.getElementById("dHist");
+    var elRawNums = document.getElementById("dRawNums");
+
+    var elTime = document.getElementById("dTime");
+    var elNorm = document.getElementById("dNorm");
+    var cvEmb = document.getElementById("dEmb");
+    var elEmbNums = document.getElementById("dEmbNums");
+
+    var elVerBadge = document.getElementById("verBadge");
+    var cvRefThumb = document.getElementById("refThumb");
+    var cvCurThumb = document.getElementById("curThumb");
+    var elVerScore = document.getElementById("verScore");
+    var elVerBar = document.getElementById("verBar");
+    var elVerNote = document.getElementById("verNote");
+    var elThrMark = slideEl.querySelector(".ver-bar .thr");
+
+    var tmp256 = document.createElement("canvas");
+    tmp256.width = 256; tmp256.height = 256;
+    var ctx256 = tmp256.getContext("2d");
+
+    var model = null;
+    var modelPromise = null;
+    var stream = null;
+    var liveTimer = null;
+    var selR = 2;
+    var lastRes = null;
+    var refRes = null;
+    var active = false;
+
+    // Precompute MLBP cyan/navy palette (59 bins -> RGBA) matching BigBrother figures
+    var PAL = new Uint8Array(59 * 3);
+    (function () {
+      var stops = [
+        [0.00, 18, 28, 46],
+        [0.33, 56, 77, 95],
+        [0.68, 120, 159, 175],
+        [1.00, 183, 240, 255]
+      ];
+      for (var b = 0; b < 59; b++) {
+        var t = b / 58.0;
+        var k = 0;
+        while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+        var s0 = stops[k], s1 = stops[k + 1];
+        var f = (t - s0[0]) / (s1[0] - s0[0]);
+        PAL[b * 3]     = Math.round(s0[1] + (s1[1] - s0[1]) * f);
+        PAL[b * 3 + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * f);
+        PAL[b * 3 + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * f);
+      }
+    })();
+
+    // Precompute exact skimage neighbor offsets for R = 1..6, P = 8
+    var OFFSETS = [1, 2, 3, 4, 5, 6].map(function (R) {
+      var dr = new Float64Array(8);
+      var dc = new Float64Array(8);
+      for (var p = 0; p < 8; p++) {
+        var ang = (2 * Math.PI * p) / 8;
+        var r = -R * Math.sin(ang);
+        var c = R * Math.cos(ang);
+        if (Math.abs(r - Math.round(r)) < 1e-10) r = Math.round(r);
+        if (Math.abs(c - Math.round(c)) < 1e-10) c = Math.round(c);
+        dr[p] = r;
+        dc[p] = c;
+      }
+      return { R: R, dr: dr, dc: dc };
+    });
+
+    function fmtNum(v, d, sign) {
+      var s = Math.abs(v).toFixed(d).replace(".", ",");
+      if (v < 0) return "-" + s;
+      return sign ? "+" + s : s;
+    }
+
+    function setStatus(txt, cls) {
+      elSt.textContent = txt;
+      elSt.className = "demo-st" + (cls ? " " + cls : "");
+    }
+
+    function loadModels() {
+      if (modelPromise) return modelPromise;
+      setStatus("Cargando pesos reales…", "");
+      modelPromise = new Promise(function (resolve, reject) {
+        function unpack() {
+          try {
+            var M = window.BB_DEMO_MODELS;
+            if (!M || !M.gz) throw new Error("BB_DEMO_MODELS no disponible");
+            var binStr = atob(M.gz);
+            var gzBytes = new Uint8Array(binStr.length);
+            for (var i = 0; i < binStr.length; i++) gzBytes[i] = binStr.charCodeAt(i);
+            var ds = new DecompressionStream("gzip");
+            new Response(new Blob([gzBytes]).stream().pipeThrough(ds)).arrayBuffer().then(function (buf) {
+              var inDim = M.inDim;
+              var outDim = M.outDim;
+              var lut = new Uint8Array(buf, 0, 256);
+              var fwQ = new Int8Array(buf, 256, inDim);
+              var mQ = new Uint16Array(buf, 256 + inDim, inDim);
+              var colScales = new Float32Array(buf, 256 + inDim * 3, outDim);
+              var packedW = new Uint8Array(buf, 256 + inDim * 3 + outDim * 4, outDim * (inDim >> 1));
+
+              var fw = new Float32Array(inDim);
+              var fMul = M.fScale / 127.0;
+              for (var i = 0; i < inDim; i++) fw[i] = fwQ[i] * fMul;
+
+              var mean = new Float32Array(inDim);
+              var mSpan = (M.mMax - M.mMin) / 65535.0;
+              for (var j = 0; j < inDim; j++) mean[j] = M.mMin + mQ[j] * mSpan;
+
+              model = {
+                inDim: inDim, outDim: outDim,
+                fBias: M.fBias, fThr: M.fThr,
+                thr11: M.thr11, thr1n: M.thr1n,
+                sampleFace: M.sampleFace || "",
+                lut: lut, fw: fw, mean: mean,
+                colScales: colScales, packedW: packedW
+              };
+              if (elThrMark) elThrMark.style.left = (Math.min(1, M.thr11 / 0.60) * 100).toFixed(2) + "%";
+              setStatus("Pesos reales OK · 300D", "ok");
+              resolve(model);
+            }).catch(reject);
+          } catch (err) { reject(err); }
+        }
+
+        if (window.BB_DEMO_MODELS) { unpack(); return; }
+        var sc = document.createElement("script");
+        sc.src = "resultados/demo_models.js";
+        sc.onload = unpack;
+        sc.onerror = function () { reject(new Error("No se pudo cargar resultados/demo_models.js")); };
+        document.head.appendChild(sc);
+      }).catch(function (err) {
+        modelPromise = null;
+        setStatus("Error pesos: " + (err && err.message ? err.message : "fallo"), "err");
+        throw err;
+      });
+      return modelPromise;
+    }
+
+    function toGrayAndEqualize(rgba) {
+      var Npix = 128 * 128;
+      var gray = new Uint8Array(Npix);
+      var hist = new Int32Array(256);
+      for (var i = 0; i < Npix; i++) {
+        var o = i << 2;
+        var g = Math.round(0.299 * rgba[o] + 0.587 * rgba[o + 1] + 0.114 * rgba[o + 2]);
+        if (g > 255) g = 255;
+        gray[i] = g;
+        hist[g]++;
+      }
+      var i0 = 0;
+      while (i0 < 256 && hist[i0] === 0) i0++;
+      var eq = new Uint8Array(Npix);
+      if (i0 >= 256 || hist[i0] === Npix) {
+        eq.set(gray);
+        return eq;
+      }
+      var lut = new Uint8Array(256);
+      var scale = 255.0 / (Npix - hist[i0]);
+      var acc = 0;
+      for (var v = i0 + 1; v < 256; v++) {
+        acc += hist[v];
+        var m = Math.round(acc * scale);
+        lut[v] = m > 255 ? 255 : m;
+      }
+      for (var k = 0; k < Npix; k++) eq[k] = lut[gray[k]];
+      return eq;
+    }
+
+    function extractMLBP(eq, lut, wantMaps) {
+      var W = 128, H = 128;
+      var raw = new Float32Array(22656);
+      var maps = wantMaps ? new Array(6) : null;
+      var scaleHists = wantMaps ? new Array(6) : null;
+      var noiseTotal = 0;
+      var totalPix = 6 * W * H;
+
+      for (var s = 0; s < 6; s++) {
+        var dr = OFFSETS[s].dr;
+        var dc = OFFSETS[s].dc;
+        var map = wantMaps ? new Uint8Array(W * H) : null;
+        var sh = wantMaps ? new Float32Array(59) : null;
+        var sBase = s * 64 * 59;
+
+        for (var r = 0; r < H; r++) {
+          var gr = (r >> 4) << 3; // floor(r/16)*8
+          var rowOff = r << 7;
+          for (var c = 0; c < W; c++) {
+            var center = eq[rowOff + c];
+            var code = 0;
+            for (var p = 0; p < 8; p++) {
+              var rr = r + dr[p];
+              var cc = c + dc[p];
+              var val = 0;
+              if (rr >= 0 && rr <= 127 && cc >= 0 && cc <= 127) {
+                var r0 = rr | 0;
+                var c0 = cc | 0;
+                var fr = rr - r0;
+                var fc = cc - c0;
+                if (fr === 0 && fc === 0) {
+                  val = eq[(r0 << 7) + c0];
+                } else {
+                  var r1 = r0 + (fr > 0 ? 1 : 0);
+                  var c1 = c0 + (fc > 0 ? 1 : 0);
+                  var v00 = eq[(r0 << 7) + c0];
+                  var v01 = eq[(r0 << 7) + c1];
+                  var v10 = eq[(r1 << 7) + c0];
+                  var v11 = eq[(r1 << 7) + c1];
+                  val = (1 - fr) * ((1 - fc) * v00 + fc * v01) + fr * ((1 - fc) * v10 + fc * v11);
+                }
+              }
+              if (val >= center - 1e-10) code |= (1 << p);
+            }
+            var bin = lut[code];
+            if (bin === 58) noiseTotal++;
+            if (wantMaps) {
+              map[rowOff + c] = bin;
+              sh[bin] += 1;
+            }
+            var cell = gr + (c >> 4);
+            raw[sBase + cell * 59 + bin] += 1;
+          }
+        }
+        // Normalize each 16x16 cell histogram by 256.0
+        for (var idx = sBase, end = sBase + 64 * 59; idx < end; idx++) raw[idx] *= 0.00390625;
+        if (wantMaps) {
+          for (var b = 0; b < 59; b++) sh[b] /= 16384.0;
+          maps[s] = map;
+          scaleHists[s] = sh;
+        }
+      }
+      var noisePct = (noiseTotal / totalPix) * 100.0;
+      return { raw: raw, maps: maps, scaleHists: scaleHists, noisePct: noisePct, uniPct: 100.0 - noisePct };
+    }
+
+    function runFullPipeline(rgba, M) {
+      var t0 = performance.now();
+      var eq = toGrayAndEqualize(rgba);
+      var mlbp = extractMLBP(eq, M.lut, true);
+      var inDim = M.inDim;
+      var outDim = M.outDim;
+
+      // sqrt(x) + Faceness + centering
+      var sqrtRaw = new Float32Array(inDim);
+      var centered = new Float32Array(inDim);
+      var faceness = M.fBias;
+      var fw = M.fw;
+      var mean = M.mean;
+      for (var i = 0; i < inDim; i++) {
+        var sq = Math.sqrt(mlbp.raw[i]);
+        sqrtRaw[i] = sq;
+        faceness += sq * fw[i];
+        centered[i] = sq - mean[i];
+      }
+
+      // 22656 -> 300D int4 PCA+LDA matmul
+      var emb = new Float32Array(outDim);
+      var half = inDim >> 1;
+      var packedW = M.packedW;
+      var colScales = M.colScales;
+      var normSq = 0;
+      for (var o = 0; o < outDim; o++) {
+        var off = o * half;
+        var acc = 0;
+        for (var j = 0; j < half; j++) {
+          var b = packedW[off + j];
+          var k = j << 1;
+          acc += centered[k] * ((b & 15) - 8) + centered[k + 1] * ((b >> 4) - 8);
+        }
+        var v = acc * (colScales[o] / 7.0);
+        emb[o] = v;
+        normSq += v * v;
+      }
+      var preNorm = Math.sqrt(normSq) || 1.0;
+      var invNorm = 1.0 / preNorm;
+      var postNormSq = 0;
+      for (var d = 0; d < outDim; d++) {
+        emb[d] *= invNorm;
+        postNormSq += emb[d] * emb[d];
+      }
+      var dt = performance.now() - t0;
+
+      return {
+        eq: eq,
+        raw: mlbp.raw,
+        sqrtRaw: sqrtRaw,
+        maps: mlbp.maps,
+        scaleHists: mlbp.scaleHists,
+        uniPct: mlbp.uniPct,
+        noisePct: mlbp.noisePct,
+        faceness: faceness,
+        isFace: faceness >= M.fThr,
+        emb: emb,
+        preNorm: preNorm,
+        postNorm: Math.sqrt(postNormSq),
+        ms: dt
+      };
+    }
+
+    function runFastFaceness(rgba, M) {
+      var eq = toGrayAndEqualize(rgba);
+      var mlbp = extractMLBP(eq, M.lut, false);
+      var s = M.fBias;
+      var fw = M.fw;
+      var raw = mlbp.raw;
+      for (var i = 0; i < M.inDim; i++) s += Math.sqrt(raw[i]) * fw[i];
+      return s;
+    }
+
+    function renderGrayGrid(canvas, eq) {
+      var ctx = canvas.getContext("2d");
+      var im = ctx.createImageData(128, 128);
+      var d = im.data;
+      for (var i = 0; i < 16384; i++) {
+        var v = eq[i], o = i << 2;
+        d[o] = v; d[o + 1] = v; d[o + 2] = v; d[o + 3] = 255;
+      }
+      ctx.putImageData(im, 0, 0);
+      ctx.strokeStyle = "rgba(110,168,255,0.42)";
+      ctx.lineWidth = 1;
+      for (var g = 1; g < 8; g++) {
+        var p = g * 16 + 0.5;
+        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 128); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(128, p); ctx.stroke();
+      }
+      // Highlight sampled eye cell (row 3, col 2)
+      ctx.strokeStyle = "#5eead4";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(2 * 16 + 1, 3 * 16 + 1, 14, 14);
+    }
+
+    function renderLbpMap(canvas, map) {
+      var ctx = canvas.getContext("2d");
+      var im = ctx.createImageData(128, 128);
+      var d = im.data;
+      for (var i = 0; i < 16384; i++) {
+        var b = map[i] * 3;
+        var o = i << 2;
+        d[o] = PAL[b]; d[o + 1] = PAL[b + 1]; d[o + 2] = PAL[b + 2]; d[o + 3] = 255;
+      }
+      ctx.putImageData(im, 0, 0);
+    }
+
+    function drawHistogram(hist, R) {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var W = 388, H = 92;
+      if (cvHist.width !== W * dpr || cvHist.height !== H * dpr) {
+        cvHist.width = W * dpr; cvHist.height = H * dpr;
+      }
+      var ctx = cvHist.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#070b15";
+      ctx.fillRect(0, 0, W, H);
+
+      var padL = 8, padR = 8, padT = 16, padB = 18;
+      var pw = W - padL - padR, ph = H - padT - padB;
+      var maxV = 0.001;
+      for (var i = 0; i < 59; i++) if (hist[i] > maxV) maxV = hist[i];
+
+      var bw = pw / 59;
+      for (var b = 0; b < 59; b++) {
+        var bh = Math.max(1.5, (hist[b] / maxV) * ph);
+        var x = padL + b * bw;
+        var y = padT + ph - bh;
+        ctx.fillStyle = (b === 58) ? "#f87171" : (b % 2 === 0 ? "#6ea8ff" : "#5eead4");
+        ctx.fillRect(x + 0.5, y, Math.max(1.5, bw - 1.2), bh);
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+      ctx.fillText("HISTOGRAMA 59 BINS · R=" + R, padL, 11);
+      ctx.fillStyle = "rgba(154,167,190,0.85)";
+      ctx.font = "9px 'JetBrains Mono', monospace";
+      ctx.fillText("bin 0", padL, H - 5);
+      ctx.fillText("uniformes (0..57)", W * 0.34, H - 5);
+      ctx.fillStyle = "#f87171";
+      ctx.fillText("ruido 58", W - 52, H - 5);
+      ctx.restore();
+    }
+
+    function drawEmbedding(emb) {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var W = 388, H = 92;
+      if (cvEmb.width !== W * dpr || cvEmb.height !== H * dpr) {
+        cvEmb.width = W * dpr; cvEmb.height = H * dpr;
+      }
+      var ctx = cvEmb.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#070b15";
+      ctx.fillRect(0, 0, W, H);
+
+      var padL = 8, padR = 8;
+      var pw = W - padL - padR;
+      var maxA = 0.01;
+      for (var i = 0; i < emb.length; i++) {
+        var a = Math.abs(emb[i]);
+        if (a > maxA) maxA = a;
+      }
+
+      // Top bipolar stem spectrum (y = 14..64)
+      var midY = 39, amp = 23;
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(W - padR, midY); ctx.stroke();
+
+      var step = pw / emb.length;
+      for (var d = 0; d < emb.length; d++) {
+        var v = emb[d] / maxA;
+        var x = padL + d * step;
+        var h = Math.abs(v) * amp;
+        ctx.fillStyle = v >= 0 ? "#5eead4" : "#a78bfa";
+        if (v >= 0) ctx.fillRect(x, midY - h, Math.max(1, step), h);
+        else ctx.fillRect(x, midY, Math.max(1, step), h);
+      }
+
+      // Bottom 300D biometric barcode strip (y = 69..84)
+      for (var k = 0; k < emb.length; k++) {
+        var vn = Math.max(-1, Math.min(1, emb[k] / maxA));
+        var bx = padL + k * step;
+        if (vn >= 0) {
+          ctx.fillStyle = "rgba(94,234,212," + (0.18 + 0.82 * vn).toFixed(2) + ")";
+        } else {
+          ctx.fillStyle = "rgba(167,139,250," + (0.18 + 0.82 * (-vn)).toFixed(2) + ")";
+        }
+        ctx.fillRect(bx, 69, Math.max(1, step + 0.2), 14);
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+      ctx.fillText("ESPECTRO 300D + CÓDIGO BIOMÉTRICO (v[0..299])", padL, 11);
+      ctx.restore();
+    }
+
+    function computeFingerprint(emb, cb) {
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        crypto.subtle.digest("SHA-256", emb.buffer.slice(0)).then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          var hex = "";
+          for (var i = 0; i < 8; i++) hex += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+          cb(hex);
+        }).catch(function () { cb(fallbackHash(emb)); });
+      } else {
+        cb(fallbackHash(emb));
+      }
+    }
+
+    function fallbackHash(emb) {
+      var view = new Uint32Array(emb.buffer);
+      var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (var i = 0; i < view.length; i++) {
+        h1 = Math.imul(h1 ^ view[i], 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (view[i] + i), 0x85ebca6b) >>> 0;
+      }
+      return ("00000000" + h1.toString(16)).slice(-8) + ("00000000" + h2.toString(16)).slice(-8);
+    }
+
+    function selectScale(R) {
+      selR = R;
+      scTiles.forEach(function (t) {
+        t.classList.toggle("on", parseInt(t.getAttribute("data-r"), 10) === R);
+      });
+      elMapLbl.textContent = "Mapa R = " + R + " px";
+      if (lastRes) {
+        renderLbpMap(cvLbpBig, lastRes.maps[R - 1]);
+        drawHistogram(lastRes.scaleHists[R - 1], R);
+      }
+    }
+
+    scTiles.forEach(function (t) {
+      t.addEventListener("click", function () {
+        selectScale(parseInt(t.getAttribute("data-r"), 10));
+      });
+    });
+
+    function updateVerification() {
+      if (!lastRes) return;
+      var ctxC = cvCurThumb.getContext("2d");
+      ctxC.clearRect(0, 0, 64, 64);
+      ctxC.drawImage(cvCrop, 0, 0, 64, 64);
+
+      if (!refRes) {
+        elVerBadge.className = "tag blue";
+        elVerBadge.textContent = "LISTA";
+        elVerScore.textContent = "—";
+        elVerScore.style.color = "#fff";
+        elVerBar.style.width = "0%";
+        elVerNote.innerHTML = "Plantilla actual calculada. Pulsa <b>Fijar ref.</b> y captura otra vez para verificar 1:1 en vivo.";
+        return;
+      }
+      var dot = 0;
+      for (var i = 0; i < 300; i++) dot += refRes.emb[i] * lastRes.emb[i];
+      var pass = dot >= model.thr11;
+      var pct = Math.max(0, Math.min(100, (dot / 0.60) * 100));
+      elVerScore.textContent = fmtNum(dot, 4, false);
+      elVerScore.style.color = pass ? "var(--ok)" : "var(--err)";
+      elVerBar.style.width = pct.toFixed(1) + "%";
+      elVerBar.style.background = pass ? "var(--ok)" : "var(--err)";
+      elVerBadge.className = "tag " + (pass ? "ok" : "err");
+      elVerBadge.textContent = pass ? "GENUINO ✓" : "IMPOSTOR ✕";
+      elVerNote.innerHTML = pass
+        ? "<b style='color:var(--ok)'>Aceptado</b> · cos = " + fmtNum(dot, 4, false) + " ≥ " + fmtNum(model.thr11, 4, false) + " (misma identidad)."
+        : "<b style='color:var(--err)'>Rechazado</b> · cos = " + fmtNum(dot, 4, false) + " &lt; " + fmtNum(model.thr11, 4, false) + " (identidad distinta).";
+    }
+
+    function displayResult(res, label) {
+      lastRes = res;
+      btnRef.disabled = false;
+
+      renderGrayGrid(cvEq, res.eq);
+      for (var s = 0; s < 6; s++) renderLbpMap(cvScales[s], res.maps[s]);
+      renderLbpMap(cvLbpBig, res.maps[selR - 1]);
+      drawHistogram(res.scaleHists[selR - 1], selR);
+      drawEmbedding(res.emb);
+
+      // Card 03 KPIs + raw numbers
+      elFaceScore.textContent = fmtNum(res.faceness, 2, true);
+      elFaceScore.style.color = res.isFace ? "var(--ok)" : "var(--err)";
+      elUniPct.textContent = fmtNum(res.uniPct, 1, false) + "%";
+      elNoisePct.textContent = fmtNum(res.noisePct, 1, false) + "%";
+      elFaceTag.className = "tag " + (res.isFace ? "ok" : "err");
+      elFaceTag.textContent = res.isFace ? "CARA OK" : "NO-CARA";
+
+      // Cell (row=3, col=2) at R=2 (offset: scale 1 * 64*59 + (3*8+2)*59)
+      var cellIdx = 1 * 64 * 59 + 26 * 59;
+      var rawSlice = [];
+      var sqSlice = [];
+      for (var i = 0; i < 6; i++) {
+        rawSlice.push(res.raw[cellIdx + i].toFixed(3));
+        sqSlice.push(res.sqrtRaw[cellIdx + i].toFixed(3));
+      }
+      var nz = 0;
+      for (var k = 0; k < res.raw.length; k++) if (res.raw[k] > 0) nz++;
+      elRawNums.innerHTML =
+        "<b>x</b> = MLBP(6×64×59) → <b>22.656</b> floats (" + nz.toLocaleString("es-ES") + " ≠ 0)\n" +
+        "<span class='dm'>Celda ojo R=2 [0..5]:</span> [" + rawSlice.join(", ") + ", …]\n" +
+        "<span class='dm'>Tras √x (Hellinger):</span>  [" + sqSlice.join(", ") + ", …]\n" +
+        "<span class='dm'>Faceness:</span> √x·w + b = <b>" + fmtNum(res.faceness, 2, true) + "</b> " +
+        (res.isFace ? "≥" : "&lt;") + " " + fmtNum(model.fThr, 2, false) + " (" + label + ")";
+
+      // Card 04 KPIs + final 300D template numbers
+      elTime.textContent = Math.round(res.ms) + " ms · REAL";
+      elNorm.textContent = fmtNum(res.postNorm, 4, false);
+      var minE = 9, maxE = -9, sumSq = 0;
+      var eSlice1 = [], eSlice2 = [];
+      for (var d = 0; d < 300; d++) {
+        var v = res.emb[d];
+        if (v < minE) minE = v;
+        if (v > maxE) maxE = v;
+        sumSq += v * v;
+        if (d < 5) eSlice1.push((v >= 0 ? "+" : "") + v.toFixed(4));
+        else if (d < 10) eSlice2.push((v >= 0 ? "+" : "") + v.toFixed(4));
+      }
+      var stdE = Math.sqrt(sumSq / 300);
+      function renderEmbText(hashHex) {
+        elEmbNums.innerHTML =
+          "<b>v</b> = L2(W<sub>PCA+LDA</sub>·(√x−μ)) ∈ ℝ<sup>300</sup> <span class='dm'>[" + fmtNum(minE, 2, false) + ", " + fmtNum(maxE, 2, true) + "] σ=" + fmtNum(stdE, 3, false) + "</span>\n" +
+          "<span class='dm'>v[0..4]:</span> [" + eSlice1.join(" ") + "]\n" +
+          "<span class='dm'>v[5..9]:</span> [" + eSlice2.join(" ") + ", …]\n" +
+          "<span class='dm'>SHA-256:</span> <b>" + hashHex + "…</b> · lista para AES-256-GCM";
+      }
+      renderEmbText("calculando");
+      computeFingerprint(res.emb, renderEmbText);
+
+      // Update camera HUD too when still image
+      camHud.className = "cam-hud " + (res.isFace ? "ok" : "no");
+      camBox.classList.toggle("face-ok", res.isFace);
+      camBox.classList.toggle("face-no", !res.isFace);
+      camHudTxt.textContent = label + " · " + (res.isFace ? "CARA OK" : "FUERA DE RANGO");
+      camHudF.textContent = "F=" + fmtNum(res.faceness, 1, true);
+
+      updateVerification();
+    }
+
+    function grabVideoCropTo(targetCanvas) {
+      var vw = vid.videoWidth, vh = vid.videoHeight;
+      if (!vw || !vh) return null;
+      var bw = 332, bh = 364;
+      var gx = 59, gy = 62, gw = 214, gh = 214;
+      var sc = Math.max(bw / vw, bh / vh);
+      var rw = vw * sc, rh = vh * sc;
+      var ox = (rw - bw) * 0.5, oy = (rh - bh) * 0.5;
+      var mx = bw - (gx + gw); // mirrored x
+      var sx = (ox + mx) / sc;
+      var sy = (oy + gy) / sc;
+      var sw = gw / sc;
+      var sh = gh / sc;
+
+      // 2-step anti-aliased downsample + horizontal mirror
+      ctx256.save();
+      ctx256.setTransform(-1, 0, 0, 1, 256, 0);
+      ctx256.imageSmoothingEnabled = true;
+      ctx256.imageSmoothingQuality = "high";
+      ctx256.drawImage(vid, sx, sy, sw, sh, 0, 0, 256, 256);
+      ctx256.restore();
+
+      var ctx = targetCanvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.clearRect(0, 0, 128, 128);
+      ctx.drawImage(tmp256, 0, 0, 128, 128);
+      return ctx.getImageData(0, 0, 128, 128).data;
+    }
+
+    function flashCam() {
+      camFlash.classList.add("on");
+      setTimeout(function () { camFlash.classList.remove("on"); }, 60);
+    }
+
+    function stopLivePoll() {
+      if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    }
+
+    function startLivePoll() {
+      stopLivePoll();
+      var pollCv = document.createElement("canvas");
+      pollCv.width = 128; pollCv.height = 128;
+      liveTimer = setInterval(function () {
+        if (!active || !stream || !model || vid.readyState < 2) return;
+        var rgba = grabVideoCropTo(pollCv);
+        if (!rgba) return;
+        var f = runFastFaceness(rgba, model);
+        var ok = f >= model.fThr;
+        camBox.classList.toggle("face-ok", ok);
+        camBox.classList.toggle("face-no", !ok);
+        camHud.className = "cam-hud " + (ok ? "ok" : "no");
+        camHudTxt.textContent = ok ? "CARA EN MARCO · pulsa Capturar (C)" : "Alinea los ojos en las cruces";
+        camHudF.textContent = "F=" + fmtNum(f, 1, true);
+      }, 420);
+    }
+
+    function stopCamera() {
+      stopLivePoll();
+      if (stream) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        stream = null;
+      }
+      vid.srcObject = null;
+      btnCam.textContent = "Activar cámara";
+      btnCam.classList.remove("live");
+      btnCap.disabled = true;
+      if (!camBox.classList.contains("show-still")) {
+        camBox.classList.remove("has-feed", "face-ok", "face-no");
+        camHud.className = "cam-hud";
+        camHudTxt.textContent = "Cámara parada · 128×128 ROI";
+        camHudF.textContent = "—";
+      }
+    }
+
+    function startCamera() {
+      if (stream) { stopCamera(); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camHud.className = "cam-hud no";
+        camHudTxt.textContent = "Cámara requiere HTTPS/localhost · usa Demo Vinícius";
+        return;
+      }
+      btnCam.disabled = true;
+      camHudTxt.textContent = "Solicitando acceso a cámara…";
+      Promise.all([
+        loadModels(),
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        })
+      ]).then(function (pair) {
+        stream = pair[1];
+        vid.srcObject = stream;
+        return vid.play();
+      }).then(function () {
+        btnCam.disabled = false;
+        btnCam.textContent = "Parar cámara";
+        btnCam.classList.add("live");
+        btnCap.disabled = false;
+        camBox.classList.add("has-feed");
+        camBox.classList.remove("show-still");
+        camHudTxt.textContent = "Cámara activa · alinea la cara";
+        startLivePoll();
+      }).catch(function (err) {
+        btnCam.disabled = false;
+        camHud.className = "cam-hud no";
+        camHudTxt.textContent = (err && err.name === "NotAllowedError")
+          ? "Permiso denegado · prueba Demo Vinícius"
+          : "Sin cámara disponible · prueba Demo Vinícius";
+      });
+    }
+
+    function captureCamera() {
+      if (!stream || !model || vid.readyState < 2) return;
+      flashCam();
+      var rgba = grabVideoCropTo(cvCrop);
+      if (!rgba) return;
+      var res = runFullPipeline(rgba, model);
+      displayResult(res, "Webcam");
+    }
+
+    function runViniDemo() {
+      loadModels().then(function (M) {
+        if (!M.sampleFace) return;
+        var img = new Image();
+        img.onload = function () {
+          stopCamera();
+          camBox.classList.add("has-feed", "show-still");
+          // Draw sample face inside the exact guide box of demoStill
+          var ctxS = cvStill.getContext("2d");
+          ctxS.fillStyle = "#070b15";
+          ctxS.fillRect(0, 0, 332, 364);
+          ctxS.drawImage(img, 59, 62, 214, 214);
+
+          var ctxC = cvCrop.getContext("2d");
+          ctxC.clearRect(0, 0, 128, 128);
+          ctxC.drawImage(img, 0, 0, 128, 128);
+          var rgba = ctxC.getImageData(0, 0, 128, 128).data;
+          flashCam();
+          var res = runFullPipeline(rgba, M);
+          displayResult(res, "Vinícius");
+        };
+        img.src = M.sampleFace;
+      });
+    }
+
+    function pinReference() {
+      if (!lastRes) return;
+      refRes = { emb: new Float32Array(lastRes.emb) };
+      var ctxR = cvRefThumb.getContext("2d");
+      ctxR.clearRect(0, 0, 64, 64);
+      ctxR.drawImage(cvCrop, 0, 0, 64, 64);
+      updateVerification();
+    }
+
+    btnCam.addEventListener("click", startCamera);
+    btnCap.addEventListener("click", captureCamera);
+    btnRef.addEventListener("click", pinReference);
+    btnVini.addEventListener("click", runViniDemo);
+
+    return {
+      setActive: function (on) {
+        active = !!on;
+        if (active) {
+          loadModels().catch(function () {});
+        } else {
+          stopCamera();
+        }
+      },
+      capture: function () {
+        if (stream) captureCamera();
+        else runViniDemo();
       }
     };
   })();
