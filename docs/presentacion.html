@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BigBrother · Presentación — Grupo EVE (UMA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080e;
+    --fg: #e9edf5;
+    --muted: #8b95a9;
+    --dim: #5b6478;
+    --card: rgba(255, 255, 255, 0.035);
+    --card2: rgba(255, 255, 255, 0.06);
+    --line: rgba(255, 255, 255, 0.09);
+    --blue: #6ea8ff;
+    --violet: #a78bfa;
+    --cyan: #5eead4;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  body { color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+  /* ---------- Ambient background ---------- */
+  .bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .blob {
+    position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
+    filter: blur(90px); opacity: 0.22;
+    transition: transform 1.8s var(--ease), background 1.8s var(--ease);
+  }
+  .blob.b1 { background: #2f5cff; left: -20vmax; top: -25vmax; }
+  .blob.b2 { background: #7c3aed; right: -25vmax; bottom: -30vmax; }
+  .blob.b3 { background: #0ea5a4; left: 30vmax; top: 40vmax; opacity: 0.12; }
+  .grain {
+    position: absolute; inset: 0; opacity: 0.5;
+    background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  /* ---------- Stage (fixed 1280x720, scaled to fit) ---------- */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1280px; height: 720px;
+    transform-origin: center center;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 58px 72px 62px;
+    display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateX(90px) scale(0.97);
+    filter: blur(6px);
+    transition: opacity 0.6s var(--ease), transform 0.9s var(--ease), filter 0.6s var(--ease), visibility 0s linear 0.9s;
+  }
+  .slide.past { transform: translateX(-90px) scale(0.97); }
+  .slide.active {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: none; filter: none;
+    transition: opacity 0.7s var(--ease) 0.08s, transform 0.95s var(--ease), filter 0.7s var(--ease), visibility 0s;
+  }
+
+  /* Staggered entrances */
+  .slide [data-a] { opacity: 0; }
+  .slide.active [data-a] {
+    animation: rise 0.85s var(--ease) both;
+    animation-delay: calc(0.16s + var(--i, 0) * 0.08s);
+  }
+  .slide.active [data-a="pop"] { animation-name: pop; }
+  .slide.active [data-a="left"] { animation-name: fromLeft; }
+  .slide.active [data-a="right"] { animation-name: fromRight; }
+  .slide.active [data-a="fade"] { animation-name: fade; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+  @keyframes fromLeft { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+  @keyframes fromRight { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- Typography ---------- */
+  h1 { font-weight: 900; letter-spacing: -0.045em; line-height: 1.06; padding-bottom: 0.06em; }
+  h2 { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .lead { font-size: 19px; color: var(--muted); line-height: 1.5; margin-top: 12px; max-width: 980px; }
+  .grad {
+    background: linear-gradient(100deg, #fff 10%, var(--blue) 45%, var(--violet) 80%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .c-blue { color: var(--blue); } .c-violet { color: var(--violet); } .c-cyan { color: var(--cyan); }
+  .c-ok { color: var(--ok); } .c-warn { color: var(--warn); } .c-err { color: var(--err); }
+  b, strong { font-weight: 700; color: #fff; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--card2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: #dfe6f3; }
+
+  /* ---------- Layout helpers ---------- */
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; margin-top: 24px; }
+  .row { display: flex; gap: 20px; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px 24px; position: relative; overflow: hidden;
+  }
+  .card h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .card p, .card li { font-size: 15.5px; color: #c4cbd9; line-height: 1.5; }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+  .card > .tag { position: absolute; top: 18px; right: 18px; }
+  .tag {
+    display: inline-flex; align-items: center; font-family: var(--mono);
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor;
+  }
+  .glow-blue { box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(110,168,255,0.25), 0 20px 60px -30px rgba(110,168,255,0.5); }
+  .glow-ok { box-shadow: 0 0 0 1px rgba(52,211,153,0.3), 0 20px 60px -30px rgba(52,211,153,0.5); }
+  .glow-err { box-shadow: 0 0 0 1px rgba(248,113,113,0.3), 0 20px 60px -30px rgba(248,113,113,0.5); }
+
+  /* KPI */
+  .kpi { display: flex; flex-direction: column; gap: 8px; }
+  .kpi .v { font-family: var(--mono); font-size: 52px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .kpi .l { font-size: 17px; font-weight: 600; color: #fff; }
+  .kpi .s { font-size: 14px; color: var(--muted); }
+  .kpi-big { padding: 34px 30px; gap: 12px; }
+  .kpi-big .v { font-size: 68px; }
+  .kpi-big .l { font-size: 20px; }
+  .kpi-big .s { font-size: 15px; }
+
+  /* Bars */
+  .bars { display: flex; flex-direction: column; gap: 13px; }
+  .bar { display: grid; grid-template-columns: 240px 1fr 90px; align-items: center; gap: 16px; }
+  .bar .n { font-size: 16px; font-weight: 600; }
+  .bar .t { height: 24px; background: var(--card2); border-radius: 8px; overflow: hidden; }
+  .bar .t i {
+    display: block; height: 100%; width: 0; border-radius: 8px;
+    transition: width 1.4s var(--ease);
+  }
+  .slide.active .bar .t i { width: var(--w); transition-delay: calc(0.3s + var(--i, 0) * 0.11s); }
+  .bar .val { font-family: var(--mono); font-size: 17px; font-weight: 700; text-align: right; }
+
+  /* Paper links strip */
+  .papers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .paper {
+    font-family: var(--mono); font-size: 12px; color: #b8c4db; text-decoration: none;
+    padding: 6px 11px; border-radius: 8px; background: var(--card); border: 1px solid var(--line);
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .paper:hover { border-color: var(--blue); color: #fff; background: rgba(110,168,255,0.12); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  td.n, th.n { text-align: right; font-family: var(--mono); }
+  tr.total td { font-weight: 700; color: #fff; background: rgba(110,168,255,0.08); border-bottom: none; }
+
+  /* ---------- Chrome (progress, counter, nav) ---------- */
+  #progress {
+    position: fixed; left: 0; bottom: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--blue), var(--violet));
+    box-shadow: 0 0 14px rgba(110,168,255,0.7);
+    transition: width 0.8s var(--ease); z-index: 20;
+  }
+  #counter {
+    position: fixed; right: 26px; bottom: 16px; z-index: 20;
+    font-family: var(--mono); font-size: 13px; color: var(--dim); letter-spacing: 0.08em;
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+    padding: 3px 8px; cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  #counter:hover { border-color: var(--line); background: var(--card2); }
+  #counter b { color: var(--fg); }
+  #brand {
+    position: fixed; left: 26px; bottom: 18px; z-index: 20;
+    font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #brand::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+  #navbtns {
+    position: fixed; right: 112px; bottom: 13px; z-index: 20;
+    display: flex; flex-direction: row; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.35s;
+  }
+  body.mouse #navbtns { opacity: 1; pointer-events: auto; }
+  #navbtns button {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.06); color: var(--fg); font-size: 15px; cursor: pointer;
+    backdrop-filter: blur(8px); transition: background 0.2s, transform 0.2s, border-color 0.2s;
+  }
+  #navbtns button:hover { background: rgba(110,168,255,0.2); border-color: rgba(110,168,255,0.5); transform: scale(1.06); }
+
+  /* ---------- Overview index (O / G / click counter) ---------- */
+  #overview {
+    position: fixed; inset: 0; z-index: 45; background: rgba(6,8,14,0.92); backdrop-filter: blur(14px);
+    padding: 42px 54px; overflow: auto;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease);
+  }
+  #overview.open { opacity: 1; pointer-events: auto; }
+  .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .ov-head h3 { font-size: 20px; font-weight: 700; }
+  .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .ov-item {
+    text-align: left; font-family: var(--sans); color: var(--fg); cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .ov-item:hover { border-color: var(--blue); background: rgba(110,168,255,0.1); transform: translateY(-2px); }
+  .ov-item.cur { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .ov-item .n { font-family: var(--mono); font-size: 12px; color: var(--blue); font-weight: 700; }
+  .ov-item .t { font-size: 14.5px; font-weight: 600; margin-top: 5px; line-height: 1.3; }
+
+  /* ---------- Lightbox ---------- */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 50; background: rgba(3,5,10,0.92);
+    display: flex; align-items: center; justify-content: center; padding: 3vmin;
+    opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease); cursor: zoom-out;
+  }
+  #lightbox.open { opacity: 1; pointer-events: auto; }
+  #lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; background: #fff; transform: scale(0.96); transition: transform 0.45s var(--ease); }
+  #lightbox.open img { transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide [data-a], .blob, .bar .t i, .pipe-beam, .pipe-pulse, .scanline { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+  }
+
+  /* ================= Slide-specific ================= */
+
+  /* 1. Cover with MLBP face mask */
+  .cover { justify-content: center; }
+  .cover h1 { font-size: 142px; }
+  .cover .sub { font-size: 28px; font-weight: 600; color: #cfd6e4; margin-top: 12px; letter-spacing: -0.01em; }
+  .cover .team { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 10px; max-width: 720px; }
+  .chip {
+    font-size: 14.5px; font-weight: 500; padding: 8px 14px; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--line); color: #d5dbe7;
+  }
+  .chip.hl { border-color: rgba(110,168,255,0.5); color: var(--blue); background: rgba(110,168,255,0.08); }
+  .cover .face-mask {
+    position: absolute; right: 64px; top: 96px; width: 410px; height: 500px;
+    filter: drop-shadow(0 0 28px rgba(110,168,255,0.22));
+  }
+  .slide.active .scanline { animation: scanY 4.5s ease-in-out infinite; }
+  @keyframes scanY { 0%, 100% { transform: translateY(0); opacity: 0.25; } 50% { transform: translateY(250px); opacity: 0.8; } }
+  .slide.active .pulse-ring { animation: pulseNode 2.6s ease-in-out infinite; transform-origin: 256px 240px; }
+  @keyframes pulseNode { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.06); } }
+
+  /* 3. Pipeline (upgraded glowing beam) */
+  .pipe-wrap { position: relative; padding: 14px 0 8px; }
+  .pipe-track {
+    position: absolute; left: 54px; right: 54px; top: 43px; height: 4px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); overflow: hidden;
+  }
+  .pipe-beam {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--blue), var(--violet) 52%, var(--cyan) 82%, var(--ok));
+    box-shadow: 0 0 18px rgba(110,168,255,0.8);
+    transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease);
+  }
+  .slide.active .pipe-beam { transform: scaleX(1); transition-delay: 0.25s; }
+  .pipe-pulse {
+    position: absolute; top: 0; left: -20%; width: 22%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent);
+    filter: blur(1px);
+  }
+  .slide.active .pipe-pulse { animation: flowPulse 3.2s linear infinite 1.2s; }
+  @keyframes flowPulse { from { left: -22%; } to { left: 105%; } }
+  .pipe { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+  .node { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; position: relative; }
+  .node:not(:last-child)::after {
+    content: "›"; position: absolute; right: -11px; top: 15px;
+    font-size: 24px; font-weight: 700; color: rgba(110,168,255,0.75); line-height: 1;
+    text-shadow: 0 0 10px rgba(110,168,255,0.6);
+  }
+  .node .dot {
+    width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; font-size: 17px; color: #fff;
+    background: radial-gradient(circle at 30% 30%, #18233d, #090d18 75%);
+    border: 2px solid var(--c, var(--blue));
+    box-shadow: 0 0 0 6px rgba(6,8,14,0.9), 0 0 26px -4px var(--c, rgba(110,168,255,0.75));
+  }
+  .node .nm { font-size: 15px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+  .node .dm { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+  .node .fl { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .chans { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; row-gap: 12px; margin-top: 42px; }
+  .chan {
+    border-radius: 12px; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 14.5px; border: 1px solid var(--line);
+  }
+  .chan .api { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .chan.c1 { grid-column: 1 / 8; background: linear-gradient(90deg, rgba(52,211,153,0.16), rgba(52,211,153,0.03)); }
+  .chan.c2 { grid-column: 3 / 8; background: linear-gradient(90deg, rgba(251,191,36,0.16), rgba(251,191,36,0.03)); }
+  .chan.c3 { grid-column: 5 / 8; background: linear-gradient(90deg, rgba(248,113,113,0.18), rgba(248,113,113,0.03)); }
+
+  /* 4. MLBP lab with real photo */
+  .lab { display: grid; grid-template-columns: 510px 1fr; gap: 26px; align-items: start; }
+  .real-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .real-box { background: #0b0f19; border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+  .real-box canvas { display: block; width: 100%; height: auto; border-radius: 9px; image-rendering: pixelated; }
+  .real-box .cap { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .real-box .cap b { color: var(--cyan); }
+  .patch-row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+  .patch-row canvas { display: block; border-radius: 14px; background: #0b0f19; border: 1px solid var(--line); }
+  .ctl { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-family: var(--mono); font-size: 14px; }
+  input[type="range"] { flex: 1; accent-color: var(--blue); cursor: pointer; }
+  .seg { display: flex; gap: 6px; margin-top: 12px; }
+  .seg button, .btn {
+    flex: 1; font-family: var(--sans); font-size: 13.5px; font-weight: 600; padding: 9px 10px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--muted); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .seg button.on { background: var(--blue); color: #06080e; border-color: var(--blue); }
+  .btn { flex: none; text-decoration: none; color: var(--fg); display: inline-flex; gap: 8px; align-items: center; }
+  .btn:hover { border-color: var(--blue); }
+  .bits { display: flex; gap: 6px; margin: 12px 0; }
+  .bit {
+    width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center;
+    font-family: var(--mono); font-size: 18px; font-weight: 700; transition: all 0.3s var(--ease);
+  }
+  .bit.b1 { background: rgba(52,211,153,0.15); color: var(--ok); border: 1px solid rgba(52,211,153,0.5); }
+  .bit.b0 { background: rgba(248,113,113,0.12); color: var(--err); border: 1px solid rgba(248,113,113,0.45); }
+  .readout { font-family: var(--mono); font-size: 12.5px; color: #c4cbd9; background: rgba(0,0,0,0.3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; }
+
+  /* 5. Versus */
+  .vs { display: grid; grid-template-columns: 1fr 130px 1fr; align-items: center; gap: 12px; }
+  .vs .mid { text-align: center; font-family: var(--mono); font-size: 46px; font-weight: 700; }
+  .vs .mid small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 4px; }
+  .metric { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .metric:last-child { border-bottom: none; }
+  .metric span:first-child { font-size: 16px; color: var(--muted); }
+  .metric span:last-child { font-family: var(--mono); font-size: 32px; font-weight: 700; }
+
+  /* 6. Threshold line */
+  .tline { position: relative; height: 150px; margin: 14px 20px 0; }
+  .tline .track { position: absolute; left: 0; right: 0; top: 74px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(248,113,113,0.6), rgba(251,191,36,0.6), rgba(52,211,153,0.6)); }
+  .tline .mk { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+  .tline .mk .pin { width: 3px; height: 34px; background: currentColor; border-radius: 3px; margin: 6px 0; }
+  .tline .mk .lb { font-size: 14px; font-weight: 700; white-space: nowrap; text-align: center; }
+  .tline .mk .lb small { display: block; font-family: var(--mono); font-weight: 500; color: var(--muted); font-size: 12px; }
+  .tline .mk.up { top: 2px; } .tline .mk.down { top: 72px; flex-direction: column-reverse; }
+  .tline .ax { position: absolute; top: 88px; font-family: var(--mono); font-size: 12px; color: var(--dim); transform: translateX(-50%); }
+
+  /* 10. FAR comparison table */
+  .cmp-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .cmp { width: 100%; border-collapse: collapse; }
+  .cmp th, .cmp td { padding: 14px 20px; border-bottom: 1px solid var(--line); text-align: right; }
+  .cmp tr:last-child td { border-bottom: none; }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; }
+  .cmp thead th { padding: 18px 20px; text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 16px; color: #fff; vertical-align: top; }
+  .cmp thead th .sub-th { display: block; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .cmp thead th .tag { margin-top: 8px; }
+  .cmp td:first-child { font-size: 16px; font-weight: 600; color: #e9edf5; }
+  .cmp td:first-child small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .cmp td.val { font-family: var(--mono); font-size: 23px; font-weight: 700; }
+  .cmp td.val small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .cmp .hl-col { background: rgba(110,168,255,0.08); border-left: 1px solid rgba(110,168,255,0.22); border-right: 1px solid rgba(110,168,255,0.22); }
+  .note { font-size: 15.5px; color: #c4cbd9; margin-top: 18px; padding: 14px 20px; border-left: 3px solid var(--blue); background: rgba(110,168,255,0.06); border-radius: 0 12px 12px 0; }
+
+  /* Screenshot slides */
+  .shot-slide { padding: 42px 56px 50px; }
+  .shot-slide h2 { font-size: 34px; }
+  .shot { border-radius: 14px; overflow: hidden; background: #fff; cursor: zoom-in; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(0,0,0,0.8); transition: transform 0.4s var(--ease); }
+  .shot:hover { transform: scale(1.01); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .takes { display: flex; flex-direction: column; gap: 12px; }
+  .take { padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 15px; color: #c4cbd9; line-height: 1.4; }
+  .take b { display: block; font-size: 15.5px; margin-bottom: 2px; }
+  .take .sc { font-family: var(--mono); font-weight: 700; }
+  .wide { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; align-items: center; justify-content: center; }
+  .wide .shot { flex: 1 1 auto; min-height: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; }
+  .wide .shot img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .wide .takes { width: 100%; flex: 0 0 auto; flex-direction: row; }
+  .wide .take { flex: 1; }
+
+  /* 15. Redesigned Failures (2 clean pillars) */
+  .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .pillar { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .pillar-h { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .pillar-h h3 { font-size: 19px; margin: 0; }
+  .f-row { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.025); border-left: 3px solid var(--sev, var(--err)); }
+  .f-row h4 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .f-row p { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+  .f-stat { font-family: var(--mono); font-size: 22px; font-weight: 700; text-align: right; white-space: nowrap; }
+
+  /* 16. Redesigned Attacks (clean scorecard rows) */
+  .atk-list { display: flex; flex-direction: column; gap: 12px; }
+  .atk-row {
+    display: grid; grid-template-columns: 64px 230px 1fr 150px; align-items: center; gap: 18px;
+    padding: 15px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+    border-left: 3px solid var(--sev);
+  }
+  .atk-id { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--sev); }
+  .atk-name { font-size: 16.5px; font-weight: 700; color: #fff; }
+  .atk-desc { font-size: 14.5px; color: #c4cbd9; }
+  .atk-pill {
+    justify-self: end; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid currentColor; text-align: center;
+  }
+
+  /* 20. End */
+  .end { justify-content: center; align-items: center; text-align: center; }
+  .end h1 { font-size: 120px; }
+  .docs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 50px; width: 100%; text-align: left; }
+  .docs a { text-decoration: none; color: inherit; }
+  .docs .card { padding: 18px; transition: border-color 0.2s, transform 0.3s var(--ease); }
+  .docs .card:hover { border-color: var(--blue); transform: translateY(-3px); }
+  .docs .card .mono { font-size: 13px; color: var(--blue); }
+  .docs .card p { font-size: 14px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="blob b1" id="b1"></div>
+  <div class="blob b2" id="b2"></div>
+  <div class="blob b3" id="b3"></div>
+  <div class="grain"></div>
+</div>
+
+<div id="stage">
+
+  <!-- ============ 1 · PORTADA ============ -->
+  <section class="slide cover">
+    <!-- MLBP Biometric Face Mask + 8x8 Grid + Circular Neighbor Kernel -->
+    <svg class="face-mask" viewBox="0 0 380 460" data-a="fade" style="--i:4" aria-hidden="true">
+      <defs>
+        <linearGradient id="maskStroke" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#6ea8ff" stop-opacity="0.9"/>
+          <stop offset="55%" stop-color="#a78bfa" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#5eead4" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5eead4" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#5eead4" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="faceClip">
+          <path d="M190,46 C262,46 312,102 312,188 C312,248 296,304 268,348 C246,384 218,408 190,408 C162,408 134,384 112,348 C84,304 68,248 68,188 C68,102 118,46 190,46 Z"/>
+        </clipPath>
+      </defs>
+
+      <!-- Subtle 8x8 LBP grid clipped inside the face mask -->
+      <g clip-path="url(#faceClip)">
+        <rect x="64" y="42" width="252" height="370" fill="rgba(110,168,255,0.045)"/>
+        <g stroke="rgba(110,168,255,0.22)" stroke-width="1">
+          <line x1="99" y1="42" x2="99" y2="412"/><line x1="130" y1="42" x2="130" y2="412"/>
+          <line x1="160" y1="42" x2="160" y2="412"/><line x1="190" y1="42" x2="190" y2="412"/>
+          <line x1="220" y1="42" x2="220" y2="412"/><line x1="250" y1="42" x2="250" y2="412"/>
+          <line x1="281" y1="42" x2="281" y2="412"/>
+          <line x1="64" y1="88" x2="316" y2="88"/><line x1="64" y1="134" x2="316" y2="134"/>
+          <line x1="64" y1="180" x2="316" y2="180"/><line x1="64" y1="226" x2="316" y2="226"/>
+          <line x1="64" y1="272" x2="316" y2="272"/><line x1="64" y1="318" x2="316" y2="318"/>
+          <line x1="64" y1="364" x2="316" y2="364"/>
+        </g>
+        <!-- Animated biometric scan beam -->
+        <rect class="scanline" x="64" y="55" width="252" height="44" fill="url(#scanGrad)"/>
+      </g>
+
+      <!-- Corner alignment brackets (128x128 bounding box) -->
+      <g stroke="#5eead4" stroke-width="2" fill="none" opacity="0.65">
+        <path d="M52,72 L52,36 L88,36"/>
+        <path d="M292,36 L328,36 L328,72"/>
+        <path d="M52,384 L52,420 L88,420"/>
+        <path d="M292,420 L328,420 L328,384"/>
+      </g>
+
+      <!-- Stylized biometric face wireframe mask -->
+      <g fill="none" stroke="url(#maskStroke)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Outer face silhouette -->
+        <path d="M190,46 C262,46 312,102 312,188 C312,248 296,304 268,348 C246,384 218,408 190,408 C162,408 134,384 112,348 C84,304 68,248 68,188 C68,102 118,46 190,46 Z" stroke-width="2.2"/>
+        <!-- Eyebrows -->
+        <path d="M104,162 Q135,146 168,160" stroke-width="2" opacity="0.85"/>
+        <path d="M212,160 Q245,146 276,162" stroke-width="2" opacity="0.85"/>
+        <!-- Eyes -->
+        <path d="M108,190 Q138,172 166,190 Q138,205 108,190 Z" stroke-width="2"/>
+        <path d="M214,190 Q242,172 272,190 Q242,205 214,190 Z" stroke-width="2"/>
+        <!-- Nose bridge & base -->
+        <path d="M190,174 L190,256 M172,262 Q190,274 208,262" stroke-width="1.8" opacity="0.85"/>
+        <!-- Mouth -->
+        <path d="M146,318 Q190,308 234,318 Q190,342 146,318 Z" stroke-width="1.8" opacity="0.85"/>
+        <!-- Mesh triangulation lines (5 landmarks) -->
+        <path d="M138,190 L242,190 L190,262 Z M138,190 L152,318 L228,318 L242,190 M190,262 L152,318 M190,262 L228,318" stroke="rgba(94,234,212,0.28)" stroke-width="1.1" stroke-dasharray="4 4"/>
+      </g>
+
+      <!-- 5 YuNet landmark points -->
+      <g fill="#5eead4">
+        <circle cx="138" cy="190" r="4.5"/>
+        <circle cx="242" cy="190" r="4.5"/>
+        <circle cx="190" cy="262" r="4"/>
+        <circle cx="152" cy="318" r="3.5"/>
+        <circle cx="228" cy="318" r="3.5"/>
+      </g>
+
+      <!-- Highlighted circular MLBP (P=8) neighborhood kernel on right cheek -->
+      <g class="pulse-ring">
+        <circle cx="256" cy="240" r="44" fill="rgba(6,8,14,0.55)" stroke="#6ea8ff" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <circle cx="256" cy="240" r="24" fill="none" stroke="rgba(167,139,250,0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <circle cx="256" cy="240" r="7" fill="#6ea8ff" stroke="#06080e" stroke-width="2"/>
+        <!-- 8 binary neighbor points (green=1, red=0) -->
+        <circle cx="256" cy="196" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="287" cy="209" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="300" cy="240" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="287" cy="271" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="256" cy="284" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="225" cy="271" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="212" cy="240" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
+        <circle cx="225" cy="209" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
+      </g>
+
+      <!-- Minimal algorithmic badge under mask -->
+      <text x="190" y="446" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#8b95a9" letter-spacing="1.2">MLBP · 8×8 · P=8 · R=1…6</text>
+    </svg>
+
+    <h1 class="grad" data-a>BigBrother</h1>
+    <div class="sub" data-a>Reconocimiento facial con Multiscale LBP.</div>
+    <div class="team" data-a>
+      <span class="chip">Eduardo Jiliberto</span>
+      <span class="chip">Alberto Bravo</span>
+      <span class="chip">Jorge Gutiérrez</span>
+      <span class="chip">Nacho Ferrer</span>
+      <span class="chip">Pablo Cervantes</span>
+      <span class="chip hl">Grupo EVE · UMA</span>
+    </div>
+  </section>
+
+  <!-- ============ 2 · RESUMEN (3 CIFRAS) ============ -->
+  <section class="slide">
+    <h2 data-a>Reconocimiento facial completo, <span class="grad">sin deep learning</span></h2>
+    <div class="body">
+      <div class="grid g3" style="gap:26px">
+        <div class="card kpi kpi-big glow-blue" data-a="pop">
+          <span class="v c-ok"><span data-count="34.81" data-d="2">34,81</span>%</span>
+          <span class="l">TAR @ FAR 0,1 %</span>
+          <span class="s">×5 frente al MLBP + χ² clásico</span>
+        </div>
+        <div class="card kpi kpi-big" data-a="pop">
+          <span class="v c-violet"><span data-count="15.56" data-d="2">15,56</span>%</span>
+          <span class="l">EER en LFW test</span>
+          <span class="s">antes 36,19 % con χ²</span>
+        </div>
+        <div class="card kpi kpi-big glow-err" data-a="pop">
+          <span class="v c-err"><span data-count="19">19</span></span>
+          <span class="l">Vulnerabilidades</span>
+          <span class="s">5 ataques ejecutados (A1–A5)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · PIPELINE ============ -->
+  <section class="slide">
+    <h2 data-a>De una foto a una decisión en 7 fases</h2>
+    <div class="body">
+      <div class="pipe-wrap">
+        <div class="pipe-track">
+          <div class="pipe-beam"></div>
+          <div class="pipe-pulse"></div>
+        </div>
+        <div class="pipe">
+          <div class="node" style="--c:#6ea8ff" data-a="pop"><div class="dot">01</div><div class="nm">Carga y anti-DoS</div><div class="dm">H×W×3</div><div class="fl">imageio.py</div></div>
+          <div class="node" style="--c:#7c9bff" data-a="pop"><div class="dot">02</div><div class="nm">YuNet y calidad</div><div class="dm">5 landmarks</div><div class="fl">detector.py</div></div>
+          <div class="node" style="--c:#938fff" data-a="pop"><div class="dot">03</div><div class="nm">Alineado y anti-alias</div><div class="dm">128×128</div><div class="fl">preprocess.py</div></div>
+          <div class="node" style="--c:#a78bfa" data-a="pop"><div class="dot">04</div><div class="nm">Extractor MLBP</div><div class="dm">22.656 floats</div><div class="fl">mlbp.py</div></div>
+          <div class="node" style="--c:#7cc4f5" data-a="pop"><div class="dot">05</div><div class="nm">Validación y faceness</div><div class="dm">score &gt; −3,59</div><div class="fl">matcher.py</div></div>
+          <div class="node" style="--c:#5eead4" data-a="pop"><div class="dot">06</div><div class="nm">√x → PCA → LDA</div><div class="dm">300D · L2</div><div class="fl">matcher.py</div></div>
+          <div class="node" style="--c:#34d399" data-a="pop"><div class="dot">07</div><div class="nm">Decisión y BD cifrada</div><div class="dm">bool / id</div><div class="fl">system.py</div></div>
+        </div>
+      </div>
+      <div class="chans">
+        <div class="chan c1" data-a="left"><span><b>Foto completa</b> · recorre las 7 fases</span><span class="api">inscribir · verificar · identificar</span></div>
+        <div class="chan c2" data-a="left"><span><b>_sd</b> · recorte 128×128</span><span class="api">sin detector · faceness</span></div>
+        <div class="chan c3" data-a="left"><span><b>_t</b> · template crudo</span><span class="api c-err">mayor riesgo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · MLBP LAB CON FOTO REAL ============ -->
+  <section class="slide">
+    <h2 data-a>Cómo funciona MLBP sobre una cara real</h2>
+    <div class="body">
+      <div class="lab">
+        <div data-a="left">
+          <div class="real-pair">
+            <div class="real-box">
+              <canvas id="viniOrig" width="224" height="224"></canvas>
+              <div class="cap">Cara real · rejilla <b>8×8</b></div>
+            </div>
+            <div class="real-box">
+              <canvas id="viniLbp" width="224" height="224"></canvas>
+              <div class="cap">Mapa MLBP · <b id="lbpCap">R = 2 px</b></div>
+            </div>
+          </div>
+          <div class="ctl"><span>Radio R = <b id="rVal">2</b> px</span><input type="range" id="rSlider" min="1" max="6" value="2"></div>
+          <div class="seg" id="patSeg">
+            <button class="on" data-pat="edge">Borde</button>
+            <button data-pat="corner">Esquina</button>
+            <button data-pat="spot">Mancha</button>
+            <button data-pat="noise">Ruido</button>
+          </div>
+        </div>
+
+        <div data-a="right">
+          <div class="patch-row">
+            <canvas id="mlbpCanvas" width="220" height="220"></canvas>
+            <div>
+              <div class="row" style="align-items:center;justify-content:space-between;gap:10px">
+                <h3 style="font-size:21px" id="patName">Borde vertical</h3>
+                <span class="tag c-ok" id="uTag">Uniforme</span>
+              </div>
+              <div class="bits" id="bits"></div>
+              <p class="muted" style="font-size:15px;line-height:1.45" id="patNote"></p>
+            </div>
+          </div>
+          <div class="readout" id="readout" style="margin-top:16px"></div>
+          <div class="grid g2" style="margin-top:16px;gap:14px">
+            <div class="card" style="padding:14px 16px"><h3 style="font-size:15.5px">¿Por qué 59 bins?</h3><p style="font-size:13.5px">Solo <b>58</b> de los 256 códigos tienen ≤ 2 transiciones (bordes, esquinas, planos); los otros 198 van al bin 59.</p></div>
+            <div class="card" style="padding:14px 16px"><h3 style="font-size:15.5px">¿Qué cambia con R?</h3><p style="font-size:13.5px"><b>R=1</b> capta poros y arrugas finas; <b>R=6</b> captura cejas, pómulos y contorno facial.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · DECISIÓN 1 (SIN AUC) ============ -->
+  <section class="slide">
+    <h2 data-a>Decisión 1 · No comparar los histogramas en crudo</h2>
+    <p class="lead" data-a>El MLBP clásico compara con χ². Proyectar con PCA + LDA aprende qué diferencias separan identidades.</p>
+    <div class="body">
+      <div class="vs">
+        <div class="card" data-a="left">
+          <span class="tag muted">Descartado</span>
+          <h3 class="muted">Histograma + χ²</h3>
+          <div class="metric"><span>EER</span><span class="c-err">36,19%</span></div>
+          <div class="metric"><span>TAR @ FAR 0,1 %</span><span class="c-err">6,81%</span></div>
+        </div>
+        <div class="mid grad" data-a="pop">×5,1<small>en TAR</small></div>
+        <div class="card glow-ok" data-a="right">
+          <span class="tag c-ok">Elegido</span>
+          <h3>√x + PCA + LDA + coseno</h3>
+          <div class="metric"><span>EER</span><span class="c-ok">15,56%</span></div>
+          <div class="metric"><span>TAR @ FAR 0,1 %</span><span class="c-ok">34,81%</span></div>
+        </div>
+      </div>
+      <p class="muted" style="text-align:center;margin-top:26px;font-size:15px" data-a>Además, el vector pasa de 22.656 a 300 floats y no permite reconstruir el histograma original.</p>
+    </div>
+  </section>
+
+  <!-- ============ 6 · DECISIÓN 2 Y 3 (CONCISO) ============ -->
+  <section class="slide">
+    <h2 data-a>Decisiones 2 y 3 · Iluminación simple y tres umbrales</h2>
+    <div class="body">
+      <div class="grid" style="grid-template-columns:1fr 1.6fr;gap:22px">
+        <div class="card" data-a="left">
+          <h3>Ecualización &gt; Tan-Triggs</h3>
+          <p style="font-size:14.5px;color:var(--muted)">LBP ya es invariante al brillo monótono.</p>
+          <div class="metric" style="margin-top:10px"><span>Tan-Triggs (EER)</span><span class="c-err" style="font-size:26px">19,7%</span></div>
+          <div class="metric"><span>Ecualización (EER)</span><span class="c-ok" style="font-size:26px">15,56%</span></div>
+          <div class="metric"><span>Vinícius γ 2.2 / 0.4</span><span class="c-ok" style="font-size:26px">5/5</span></div>
+        </div>
+        <div class="card" data-a="right">
+          <h3>Un umbral por operación</h3>
+          <p style="font-size:15px">Separar 1:1 y 1:N reduce los desconocidos aceptados de <b class="c-err">8,0 %</b> a <b class="c-ok">1,4 %</b>.</p>
+          <div class="tline">
+            <div class="track"></div>
+            <div class="mk up c-blue" style="left:17.2%"><div class="lb">Verificar 1:1<small>0,2172 · FAR 0,1 %</small></div><div class="pin"></div></div>
+            <div class="mk down c-violet" style="left:78.2%"><div class="lb">Dedup en alta<small>0,2782 · FAR 0,01 %</small></div><div class="pin"></div></div>
+            <div class="mk up c-ok" style="left:90%"><div class="lb">Identificar 1:N<small>0,2847 · FPIR 1,4 %</small></div><div class="pin"></div></div>
+            <div class="ax" style="left:0">0,20</div><div class="ax" style="left:50%">0,25</div><div class="ax" style="left:100%">0,30</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 · DECISIÓN 4 FACENESS ============ -->
+  <section class="slide">
+    <h2 data-a>Decisión 4 · Filtro <i>faceness</i> para entradas sin detector</h2>
+    <p class="lead" data-a>Los canales <code>_sd</code> y <code>_t</code> se saltan YuNet. Sin un clasificador lineal sobre el template MLBP, ruido aleatorio se identificaba como <b>salma_hayek</b>.</p>
+    <div class="body">
+      <div class="grid g3">
+        <div class="card kpi glow-ok" data-a="pop"><span class="v c-ok"><span data-count="27">27</span>/27</span><span class="l">No-caras bloqueadas</span><span class="s">ruido, gris plano, ajedrez…</span></div>
+        <div class="card kpi glow-ok" data-a="pop"><span class="v c-ok"><span data-count="21">21</span>/21</span><span class="l">Templates falsos rechazados</span><span class="s">aleatorios y sintéticos</span></div>
+        <div class="card kpi" data-a="pop"><span class="v c-blue">0,1%</span><span class="l">FRR en caras oscuras</span><span class="s">umbral lineal −3,5947</span></div>
+      </div>
+      <div class="card" data-a style="margin-top:20px;border-left:3px solid var(--warn)">
+        <h3 class="c-warn">Corrección de sesgo inicial</h3>
+        <p>Entrenado solo con LFW, rechazaba caras reales oscuras (<b>Forest Whitaker</b>, <b>Samuel L. Jackson</b>). Reentrenado con aumentos oscuros y de bajo contraste.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 · BUGS ENCONTRADOS (SIN DATOS ABAJO) ============ -->
+  <section class="slide">
+    <h2 data-a>Dos bugs reales, encontrados y corregidos</h2>
+    <div class="body">
+      <div class="grid g2" style="gap:26px">
+        <div class="card" data-a="left" style="padding:30px 32px">
+          <span class="tag c-blue">Aliasing</span>
+          <h3 style="font-size:22px;margin-bottom:14px;padding-right:115px">Reducir fotos HD sin filtro paso-bajo</h3>
+          <p style="font-size:17px;line-height:1.6">Las fotos HD de la galería se encogían ×4 con <code>INTER_LINEAR</code>. El grano resultante era parecido entre retratos distintos y disparaba los falsos positivos.</p>
+          <p style="font-size:16px;margin-top:16px;color:var(--ok)"><b>Solución:</b> pre-reducción anti-aliasing con <code>INTER_AREA</code> antes de alinear.</p>
+        </div>
+        <div class="card" data-a="right" style="padding:30px 32px">
+          <span class="tag c-violet">elisabeth_II</span>
+          <h3 style="font-size:22px;margin-bottom:14px;padding-right:130px">La galería tenía inscrito un neumático</h3>
+          <p style="font-size:17px;line-height:1.6">En la foto de 1945, YuNet detectaba un neumático (177k px²) y la cara real (54k px²) y elegía la caja de mayor área.</p>
+          <p style="font-size:16px;margin-top:16px;color:var(--ok)"><b>Solución:</b> aplicar <i>faceness</i> antes del área: neumático <b class="c-err">−4,93</b> vs cara <b class="c-ok">+24,5</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9 · LITERATURA + ENLACES A PAPERS ============ -->
+  <section class="slide">
+    <h2 data-a>A 1,3 puntos del techo de los descriptores clásicos</h2>
+    <p class="lead" data-a>TAR @ FAR 0,1 % en LFW/BLUFR. HD-LBP usa 100k dims y 27 landmarks; nosotros, 22k y una rejilla fija.</p>
+    <div class="body">
+      <div class="bars">
+        <div class="bar" style="--i:0"><span class="n muted">Ahonen MLBP + χ²</span><div class="t"><i style="--w:6.8%;background:#5b6478"></i></div><span class="val muted">6,81%</span></div>
+        <div class="bar" style="--i:1"><span class="n c-blue">BigBrother</span><div class="t"><i style="--w:34.8%;background:linear-gradient(90deg,#6ea8ff,#a78bfa)"></i></div><span class="val c-blue">34,81%</span></div>
+        <div class="bar" style="--i:2"><span class="n">HD-LBP + LDA</span><div class="t"><i style="--w:36.1%;background:#5eead4"></i></div><span class="val">36,12%</span></div>
+        <div class="bar" style="--i:3"><span class="n">HD-LBP + Joint Bayes</span><div class="t"><i style="--w:41.7%;background:#a78bfa"></i></div><span class="val">41,66%</span></div>
+        <div class="bar" style="--i:4"><span class="n">FaceNet · CNN 2015</span><div class="t"><i style="--w:94%;background:#fbbf24"></i></div><span class="val">~94%</span></div>
+        <div class="bar" style="--i:5"><span class="n">ArcFace · ResNet100</span><div class="t"><i style="--w:99.86%;background:#34d399"></i></div><span class="val">99,86%</span></div>
+      </div>
+      <div class="papers" data-a>
+        <a class="paper" href="https://doi.org/10.1109/TPAMI.2006.244" target="_blank" rel="noopener">↗ Ahonen et al. (TPAMI 2006)</a>
+        <a class="paper" href="https://doi.org/10.1007/978-3-540-74549-5_85" target="_blank" rel="noopener">↗ Chan et al. · MLBP+LDA (ICB 2007)</a>
+        <a class="paper" href="https://openaccess.thecvf.com/content_cvpr_2013/html/Chen_Blessing_of_Dimensionality_2013_CVPR_paper.html" target="_blank" rel="noopener">↗ Chen et al. · HD-LBP (CVPR 2013)</a>
+        <a class="paper" href="https://doi.org/10.1109/BTAS.2014.6996301" target="_blank" rel="noopener">↗ Liao et al. · BLUFR (IJCB 2014)</a>
+        <a class="paper" href="https://arxiv.org/abs/1503.03832" target="_blank" rel="noopener">↗ Schroff et al. · FaceNet (CVPR 2015)</a>
+        <a class="paper" href="https://arxiv.org/abs/1801.07698" target="_blank" rel="noopener">↗ Deng et al. · ArcFace (CVPR 2019)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 · COMPARATIVA DE 3 UMBRALES ============ -->
+  <section class="slide">
+    <h2 data-a>¿Y si relajamos el umbral?</h2>
+    <div class="body">
+      <div class="cmp-wrap" data-a>
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th style="width:34%">Métrica</th>
+              <th class="hl-col" style="width:22%">Actual · FAR 0,1 %<span class="sub-th">τ = 0,2172</span><span class="tag c-blue">Operativo</span></th>
+              <th style="width:22%">Medio · FAR 1 %<span class="sub-th">τ = 0,1569</span><span class="tag c-warn">Solo con 2FA</span></th>
+              <th style="width:22%">Académico · EER 15,6 %<span class="sub-th">τ = 0,0654</span><span class="tag c-err">Paper LFW</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TAR 1:1<small>genuinos aceptados</small></td>
+              <td class="val hl-col c-blue">34,8 %</td>
+              <td class="val">54,1 %</td>
+              <td class="val">84,4 %</td>
+            </tr>
+            <tr>
+              <td>FPIR en 1:N<small>desconocidos aceptados con este τ</small></td>
+              <td class="val hl-col c-ok">8,02 %<small>1,38 % con τ 1:N</small></td>
+              <td class="val c-warn">36,9 %</td>
+              <td class="val c-err">99,5 %</td>
+            </tr>
+            <tr>
+              <td>FAR vs Vinícius<small>desconocidos que pasan por él</small></td>
+              <td class="val hl-col c-ok">0,64 %</td>
+              <td class="val c-warn">5,20 %</td>
+              <td class="val c-err">45,8 %</td>
+            </tr>
+            <tr>
+              <td>Peor <i>wolf</i><small>cuentas abiertas por una sola foto</small></td>
+              <td class="val hl-col c-warn">7 / 50</td>
+              <td class="val c-err">17 / 50</td>
+              <td class="val c-err">32 / 50</td>
+            </tr>
+            <tr>
+              <td>Vinícius (5 fotos) · 1 foto LFW<small>leave-one-out / usuarios de 1 foto</small></td>
+              <td class="val hl-col c-ok">5/5 · <span class="c-violet">8/55</span></td>
+              <td class="val">5/5 · <span class="c-violet">14/55</span></td>
+              <td class="val">5/5 · <span class="c-violet">28/55</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note" data-a>Subir el TAR relajando el umbral destruye la seguridad: en el EER académico (84,4 %), casi la mitad de los desconocidos suplanta a Vinícius y un solo <i>wolf</i> abre 32 de 50 cuentas.</div>
+    </div>
+  </section>
+
+  <!-- ============ 11 · RESOLUCIÓN / IOD (SIMPLIFICADA) ============ -->
+  <section class="slide">
+    <h2 data-a>¿Cuántos píxeles entre ojos necesita una cara?</h2>
+    <p class="lead" data-a>Medimos aciertos (TAR) e impostores aceptados (FAR) al reducir la distancia entre ojos (IOD) de 60 a 10 px.</p>
+    <div class="body">
+      <div class="grid" style="grid-template-columns:1.25fr 1fr;gap:22px">
+        <div class="card" data-a="left">
+          <svg id="iodSvg" viewBox="0 0 560 300" style="width:100%;height:285px;display:block"></svg>
+          <div class="readout" id="iodReadout" style="margin-top:8px"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" data-a="right" style="padding:18px 20px">
+            <h3 style="font-size:17px">Corte efectivo en ~20 px</h3>
+            <p style="font-size:14.5px">El límite de caja (<code>40 px</code>) rechaza antes que el de ojos (<code>16 px</code>): a 16 px el detector ya descarta el <b>95,9 %</b>.</p>
+          </div>
+          <div class="card" data-a="right" style="padding:18px 20px">
+            <h3 style="font-size:17px">Caras borrosas = ×27 más impostores</h3>
+            <p style="font-size:14.5px">A 10 px la FAR sube de <b>0,11 %</b> a <b class="c-err">2,70 %</b>: al ampliar una cara diminuta, todas convergen hacia una “cara media”.</p>
+          </div>
+          <div class="card" data-a="right" style="padding:18px 20px">
+            <h3 style="font-size:17px">Techo en 48,6 px</h3>
+            <p style="font-size:14.5px">Nuestro recorte interno es <code>128×128</code> (ojos a 48,6 px): por encima no se gana detalle (ISO pide ≥ 60 px).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 12 · IMG IOD + ANTI-ALIASING ============ -->
+  <section class="slide shot-slide">
+    <h2 data-a>Lo que recibe MLBP: baja resolución vs fotos HD</h2>
+    <div class="wide">
+      <figure class="shot" data-a="pop"><img src="resultados/ejemplos_interocular_escala.png" alt="Recortes 128×128 por IOD y anti-aliasing"></figure>
+      <div class="takes">
+        <div class="take" data-a><b>Fila superior · Degradación por distancia (10 → 93 px)</b>Con menos de 20 px entre ojos el recorte se emborrona: el detector rechaza (rojo) o sube la FAR ×27.</div>
+        <div class="take" data-a><b>Fila inferior · Bug de fotos HD (ANTES vs AHORA)</b>Reducir retratos de 180–207 px sin filtro metía grano (aliasing). Con <code>INTER_AREA</code> la FAR de galería cae <span class="sc c-ok">6,9 → 2,1 %</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 13 · IMG ROBUSTEZ VINÍCIUS ============ -->
+  <section class="slide shot-slide">
+    <h2 data-a>Vinícius frente a perturbaciones, pantallas y oclusiones</h2>
+    <div class="wide">
+      <figure class="shot" data-a="pop"><img src="resultados/ejemplos_robustez_vinicius.png" alt="Robustez sobre Vinícius"></figure>
+      <div class="takes">
+        <div class="take" data-a><b class="c-ok">Aguanta: 5/5</b>Espejo, rotación 15°, gamma, blur σ=2 y resolución ×0,25</div>
+        <div class="take" data-a><b class="c-err">Foto en pantalla o impresa: 5/5</b>Sin detección de vida, una foto basta (V2)</div>
+        <div class="take" data-a><b class="c-warn">Mascarilla 2/5 · gafas de sol 0/5</b>Tapar los ojos rompe el sistema (V7)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 14 · CAMBIOS DE APARIENCIA (FOTOS + TABLA) ============ -->
+  <section class="slide shot-slide">
+    <h2 data-a>45 fotos reales de 15 personas que cambiaron</h2>
+    <div class="body" style="margin-top:14px;gap:16px">
+      <figure class="shot" data-a="pop" style="max-height:178px;display:flex;justify-content:center">
+        <img src="resultados/presentacion_cambios_tira.png" alt="Michael Jackson, Jordi Hurtado, Josie Totah y Keanu Reeves antes y después" style="width:100%;height:100%;object-fit:contain">
+      </figure>
+      <table>
+        <tr data-a><th>Categoría</th><th class="n">Verifica</th><th class="n">Identifica</th><th class="n">Rank-1</th><th class="n">Sim. media</th><th>Ejemplo destacado</th></tr>
+        <tr data-a><td><b>Pigmentación / cirugía</b></td><td class="n">2/6</td><td class="n">0</td><td class="n">1</td><td class="n">0,142</td><td>MJ 1977 ✓ → MJ 2005 ✗ · Leticia Sabater ✗</td></tr>
+        <tr data-a><td><b>Transición de género</b></td><td class="n">3/8</td><td class="n">1</td><td class="n">3</td><td class="n">0,221</td><td>Josie Totah 2023 ✓ (0,305)</td></tr>
+        <tr data-a><td><b>Envejecimiento extremo</b></td><td class="n">1/8</td><td class="n">0</td><td class="n">1</td><td class="n">0,089</td><td>Jordi Hurtado +40 años ✓ (0,284)</td></tr>
+        <tr data-a><td><b>Estilismo / barba / peso</b></td><td class="n">5/20</td><td class="n">3</td><td class="n">6</td><td class="n">0,136</td><td>Keanu y Adele ✓ · Lady Gaga 0/4 (flequillo)</td></tr>
+        <tr data-a class="total"><td>Total (42 procesadas)</td><td class="n">26,2%</td><td class="n">9,5%</td><td class="n">26,2%</td><td class="n">0,144</td><td>3 fotos sin cara detectable (FTA)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 15 · DÓNDE FALLA (REDISEÑADA) ============ -->
+  <section class="slide">
+    <h2 data-a>Dónde falla el sistema</h2>
+    <div class="body">
+      <div class="pillars">
+        <div class="pillar" data-a="left">
+          <div class="pillar-h">
+            <h3>Límites del rasgo MLBP 2D</h3>
+            <span class="tag c-err">Estructural</span>
+          </div>
+          <div class="f-row" style="--sev:var(--err)">
+            <div><h4>Sin detección de vida</h4><p>Una foto en móvil o impresa suplanta sin fricción.</p></div>
+            <div class="f-stat c-err">5/5</div>
+          </div>
+          <div class="f-row" style="--sev:var(--err)">
+            <div><h4>Gemelos monocigóticos</h4><p>Paula verifica e identifica como su gemela Aitana.</p></div>
+            <div class="f-stat c-err">2/2</div>
+          </div>
+          <div class="f-row" style="--sev:var(--warn)">
+            <div><h4>Oclusión ocular</h4><p>Gafas de sol bloquean la zona clave; mascarilla cae a 2/5.</p></div>
+            <div class="f-stat c-warn">0/5</div>
+          </div>
+        </div>
+
+        <div class="pillar" data-a="right">
+          <div class="pillar-h">
+            <h3>Límites operativos y despliegue</h3>
+            <span class="tag c-warn">Mitigable</span>
+          </div>
+          <div class="f-row" style="--sev:var(--warn)">
+            <div><h4>Inscripción con 1 sola foto</h4><p>Frente a 5/5 con 5 fotos en Vinícius.</p></div>
+            <div class="f-stat c-warn">14,5%</div>
+          </div>
+          <div class="f-row" style="--sev:var(--warn)">
+            <div><h4>Sesgo LFW y <i>wolves</i></h4><p>FAR ×6,4 en Vinícius; una foto retocada abre 8 cuentas.</p></div>
+            <div class="f-stat c-warn">8/50</div>
+          </div>
+          <div class="f-row" style="--sev:var(--err)">
+            <div><h4>Clave y BD en el mismo contenedor</h4><p>Con <code>master.key</code>, el template se invierte al instante.</p></div>
+            <div class="f-stat c-err">3,9 s</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 16 · ATAQUES EJECUTADOS (REDISEÑADA) ============ -->
+  <section class="slide">
+    <h2 data-a>Cinco ataques de la literatura, ejecutados en vivo</h2>
+    <div class="body">
+      <div class="atk-list">
+        <div class="atk-row" style="--sev:var(--ok)" data-a="right">
+          <div class="atk-id">A1</div>
+          <div class="atk-name">Troyano en el código</div>
+          <div class="atk-desc">Parchear 1 línea en <code>system.py</code> saltaba la verificación → <b>ahora el código entra en el digest</b>.</div>
+          <div class="atk-pill c-ok">Mitigado</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--err)" data-a="right">
+          <div class="atk-id">A2</div>
+          <div class="atk-name">Hill-climbing a ciegas</div>
+          <div class="atk-desc">Solo con respuestas <code>bool</code>, <b>4.058 consultas</b> fabrican un template aceptado como Vinícius.</div>
+          <div class="atk-pill c-err">Exitoso</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--warn)" data-a="right">
+          <div class="atk-id">A3</div>
+          <div class="atk-name">Morphing y envenenamiento</div>
+          <div class="atk-desc">Dedup frena altas nuevas, pero <code>actualizar=True</code> guarda el morph hasta <b>α ≤ 0,5</b>.</div>
+          <div class="atk-pill c-warn">Parcial</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--warn)" data-a="right">
+          <div class="atk-id">A4</div>
+          <div class="atk-name">Rotación de clave</div>
+          <div class="atk-desc">Cambiar la clave AES cambia el cifrado, pero el template subyacente sigue siendo idéntico.</div>
+          <div class="atk-pill c-warn">No revoca</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--blue)" data-a="right">
+          <div class="atk-id">A5</div>
+          <div class="atk-name">Evasión física (dodging)</div>
+          <div class="atk-desc">Una banda negra sobre los ojos provoca <code>NoFaceDetected</code> y evita la identificación.</div>
+          <div class="atk-pill c-blue">Evasión</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 17 · IMG GEMELOS Y PARECIDOS (SIN ÚLTIMA FILA) ============ -->
+  <section class="slide shot-slide">
+    <h2 data-a>Cuando dos personas comparten la misma textura</h2>
+    <div class="wide">
+      <figure class="shot" data-a="pop"><img src="resultados/presentacion_gemelos_parecidos.png" alt="Gemelas, Olsen, parecidos de Vinícius y wolves"></figure>
+      <div class="takes">
+        <div class="take" data-a><b>Paula → Aitana</b>Pasa por su gemela 2/2: <span class="sc c-err">0,293 y 0,458</span></div>
+        <div class="take" data-a><b>Paula 02 (retocada)</b>Super-wolf: abre <span class="sc c-err">8/50</span> identidades</div>
+        <div class="take" data-a><b>Gemelas Olsen</b>Mismo score que una foto genuina: <span class="sc c-warn">0,181</span></div>
+        <div class="take" data-a><b>Sesgo LFW vs Vinícius</b>Shawn Kemp puntúa <span class="sc c-warn">0,330</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 18 · IMG MORPH ============ -->
+  <section class="slide shot-slide">
+    <h2 data-a>Mezclar dos caras, o hacer que no se vea ninguna</h2>
+    <div class="wide">
+      <figure class="shot" data-a="pop"><img src="resultados/ejemplos_ataques_morph_dodging.png" alt="Morphing y dodging físico"></figure>
+      <div class="takes">
+        <div class="take" data-a><b class="c-ok">Alta nueva con morph</b>Dedup lo bloquea en todos los α que casan con la víctima</div>
+        <div class="take" data-a><b class="c-err">actualizar=True</b>Sin dedup: el morph se guarda hasta α ≤ 0,5 · morph 50/50 entra 24/25</div>
+        <div class="take" data-a><b class="c-warn">Parche en los ojos</b>YuNet no ve la cara · en la frente sigue verificando</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 19 · FORTALEZAS ============ -->
+  <section class="slide">
+    <h2 data-a>Lo que sí resiste</h2>
+    <div class="body">
+      <div class="grid g3" style="row-gap:18px">
+        <div class="card glow-ok" data-a="pop"><h3>🔒 Integridad fail-closed</h3><p>Tocar <code>db.csv</code>, <code>calibration.json</code> o <code>faceness.npz</code> provoca un <code>IntegrityError</code>. No hay bypass.</p></div>
+        <div class="card glow-ok" data-a="pop"><h3>🗝️ Confidencialidad</h3><p>AES-256-GCM sobre vectores de 300D, irreversibles sin la clave.</p></div>
+        <div class="card glow-ok" data-a="pop"><h3>🛡️ Validación de entrada</h3><p>27/27 no-caras, 21/21 templates falsos, retícula 1/256, anti-DoS y AVIF/WebP.</p></div>
+        <div class="card glow-ok" data-a="pop"><h3>👯 Deduplicación</h3><p>Bloquea el <i>magic passport</i> canónico en altas nuevas.</p></div>
+        <div class="card glow-ok" data-a="pop"><h3>📸 Varias fotos por persona</h3><p>Vinícius: 5/5 LOO, 3/3 Rank-1 longitudinal y 5/5 con perturbaciones.</p></div>
+        <div class="card glow-ok" data-a="pop"><h3>✅ Reproducible</h3><p>36/36 tests pytest, incluida la regresión del neumático.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 20 · CIERRE ============ -->
+  <section class="slide end">
+    <h1 class="grad" data-a>Gracias</h1>
+    <p class="lead" data-a style="margin:20px auto 0;text-align:center">¿Preguntas?</p>
+    <div class="docs">
+      <a href="INFORME.md" target="_blank" rel="noopener" data-a><div class="card"><div class="mono">INFORME.md</div><p>Métricas y matriz V1–V19</p></div></a>
+      <a href="mlbp_interactivo.html" target="_blank" rel="noopener" data-a><div class="card"><div class="mono">mlbp_interactivo.html</div><p>Guía MLBP interactiva</p></div></a>
+      <a href="ATAQUES_EMPIRICOS.md" target="_blank" rel="noopener" data-a><div class="card"><div class="mono">ATAQUES_EMPIRICOS.md</div><p>A1–A5 paso a paso</p></div></a>
+      <a href="EVAL_CAMBIOS_APARIENCIA.md" target="_blank" rel="noopener" data-a><div class="card"><div class="mono">EVAL_*.md</div><p>IOD, FAR y apariencia</p></div></a>
+    </div>
+  </section>
+
+</div>
+
+<div id="progress"></div>
+<div id="brand">BigBrother · MLBP</div>
+<button id="counter" title="Índice de diapositivas (O)"><b>01</b> / 20</button>
+<div id="navbtns"><button id="bPrev" aria-label="Anterior" title="Anterior (←)">←</button><button id="bNext" aria-label="Siguiente" title="Siguiente (→)">→</button></div>
+<div id="overview" aria-hidden="true">
+  <div class="ov-head">
+    <h3>Índice de diapositivas</h3>
+    <button class="btn" id="ovClose">Cerrar (Esc)</button>
+  </div>
+  <div class="ov-grid" id="ovGrid"></div>
+</div>
+<div id="lightbox"><img alt=""></div>
+
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var N = slides.length;
+  var cur = -1;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Stagger index per slide
+  slides.forEach(function (s) {
+    var i = 0;
+    s.querySelectorAll("[data-a]").forEach(function (el) {
+      if (!el.style.getPropertyValue("--i")) el.style.setProperty("--i", i);
+      i++;
+    });
+  });
+
+  // Fit 1280x720 stage to viewport
+  function fit() {
+    var k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = "translate(-50%, -50%) scale(" + k + ")";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  // Number formatting (es-ES, always grouped)
+  function fmt(v, d) {
+    var s = v.toFixed(d).split(".");
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return s[1] ? s[0] + "," + s[1] : s[0];
+  }
+  var counterTimer = null;
+  function runCounters(slide) {
+    if (counterTimer) { clearInterval(counterTimer); counterTimer = null; }
+    var els = Array.prototype.slice.call(slide.querySelectorAll("[data-count]"));
+    if (!els.length) return;
+    var items = els.map(function (el) {
+      return { el: el, target: parseFloat(el.getAttribute("data-count")), d: parseInt(el.getAttribute("data-d") || "0", 10) };
+    });
+    if (reduceMotion) {
+      items.forEach(function (it) { it.el.textContent = fmt(it.target, it.d); });
+      return;
+    }
+    items.forEach(function (it) { it.el.textContent = fmt(0, it.d); });
+    var start = Date.now() + 220, dur = 900;
+    counterTimer = setInterval(function () {
+      var p = Math.max(0, Math.min(1, (Date.now() - start) / dur));
+      var e = 1 - Math.pow(1 - p, 4);
+      items.forEach(function (it) { it.el.textContent = fmt(it.target * e, it.d); });
+      if (p >= 1) { clearInterval(counterTimer); counterTimer = null; }
+    }, 25);
+  }
+
+  var blobs = [document.getElementById("b1"), document.getElementById("b2"), document.getElementById("b3")];
+  var progress = document.getElementById("progress");
+  var counter = document.getElementById("counter");
+  var ov = document.getElementById("overview");
+  var ovGrid = document.getElementById("ovGrid");
+
+  // Build overview index from slide titles (no overtitles)
+  slides.forEach(function (s, i) {
+    var h = s.querySelector("h2, h1");
+    var btn = document.createElement("button");
+    btn.className = "ov-item";
+    btn.innerHTML = '<div class="n">' + (i + 1 < 10 ? "0" : "") + (i + 1) + '</div><div class="t">' + (h ? h.textContent.trim() : "Slide " + (i + 1)) + "</div>";
+    btn.addEventListener("click", function () { toggleOv(false); go(i); });
+    ovGrid.appendChild(btn);
+  });
+
+  function toggleOv(force) {
+    var open = typeof force === "boolean" ? force : !ov.classList.contains("open");
+    ov.classList.toggle("open", open);
+    ov.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) {
+      ovGrid.querySelectorAll(".ov-item").forEach(function (b, i) { b.classList.toggle("cur", i === cur); });
+    }
+  }
+  counter.addEventListener("click", function () { toggleOv(); });
+  document.getElementById("ovClose").addEventListener("click", function () { toggleOv(false); });
+  ov.addEventListener("click", function (e) { if (e.target === ov) toggleOv(false); });
+
+  function go(n) {
+    n = Math.max(0, Math.min(N - 1, n));
+    if (n === cur) return;
+    cur = n;
+    slides.forEach(function (s, i) {
+      s.classList.toggle("active", i === n);
+      s.classList.toggle("past", i < n);
+    });
+    progress.style.width = ((n + 1) / N * 100) + "%";
+    counter.innerHTML = "<b>" + (n + 1 < 10 ? "0" : "") + (n + 1) + "</b> / " + N;
+    var a = n * 0.9;
+    blobs[0].style.transform = "translate(" + (Math.sin(a) * 12) + "vmax," + (Math.cos(a) * 8) + "vmax)";
+    blobs[1].style.transform = "translate(" + (Math.cos(a) * -10) + "vmax," + (Math.sin(a) * 10) + "vmax)";
+    blobs[2].style.transform = "translate(" + (Math.sin(a * 1.3) * -14) + "vmax," + (Math.cos(a * 0.7) * -10) + "vmax)";
+    if (history.replaceState) history.replaceState(null, "", "#" + (n + 1));
+    runCounters(slides[n]);
+    if (slides[n].querySelector("#mlbpCanvas")) drawMlbp();
+    if (slides[n].querySelector("#iodSvg")) drawIod();
+  }
+  function next() { go(cur + 1); }
+  function prev() { go(cur - 1); }
+
+  window.addEventListener("hashchange", function () {
+    var h = parseInt((location.hash || "#1").slice(1), 10);
+    if (!isNaN(h)) go(h - 1);
+  });
+
+  // Keyboard navigation
+  var lb = document.getElementById("lightbox");
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (lb.classList.contains("open") && (k === "Escape" || k === " " || k === "Enter")) {
+      e.preventDefault(); lb.classList.remove("open"); return;
+    }
+    if (ov.classList.contains("open")) {
+      if (k === "Escape" || k === "o" || k === "O" || k === "g" || k === "G") { e.preventDefault(); toggleOv(false); }
+      return;
+    }
+    if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "ArrowDown" || k === "Enter") {
+      e.preventDefault(); lb.classList.remove("open"); next();
+    } else if (k === "ArrowLeft" || k === "PageUp" || k === "ArrowUp" || k === "Backspace") {
+      e.preventDefault(); lb.classList.remove("open"); prev();
+    } else if (k === "Home") { e.preventDefault(); go(0); }
+    else if (k === "End") { e.preventDefault(); go(N - 1); }
+    else if (k === "o" || k === "O" || k === "g" || k === "G") { e.preventDefault(); toggleOv(true); }
+    else if (k === "f" || k === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  }, true);
+
+  document.addEventListener("pointerup", function (e) {
+    var t = e.target.closest && e.target.closest("button, input, a");
+    if (t) setTimeout(function () { t.blur(); }, 0);
+  });
+
+  // Touch swipe
+  var tx = null, ty = null;
+  document.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !(e.target.type === "range")) { dx < 0 ? next() : prev(); }
+    tx = null;
+  });
+
+  // Mouse-reveal nav buttons
+  var mt;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("mouse");
+    clearTimeout(mt);
+    mt = setTimeout(function () { document.body.classList.remove("mouse"); }, 1800);
+  });
+  document.getElementById("bNext").addEventListener("click", next);
+  document.getElementById("bPrev").addEventListener("click", prev);
+
+  // Lightbox
+  document.querySelectorAll(".shot img").forEach(function (img) {
+    img.addEventListener("click", function () {
+      lb.querySelector("img").src = img.src;
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", function () { lb.classList.remove("open"); });
+
+  // ================= MLBP LAB (REAL FACE + 8-NEIGHBOR ZOOM) =================
+  var stripImg = new Image();
+  stripImg.src = "resultados/presentacion_mlbp_vini_strip.png";
+  stripImg.onload = function () { drawRealFace(parseInt(rS.value, 10)); };
+
+  var cvOrig = document.getElementById("viniOrig");
+  var cvLbp = document.getElementById("viniLbp");
+  var cv = document.getElementById("mlbpCanvas");
+  var rS = document.getElementById("rSlider");
+  var pat = "edge";
+  var P = {
+    edge:   { name: "Borde vertical", c: 120, v: [185, 190, 175, 160, 65, 58, 62, 70], cell: [4, 3], note: "Mitad clara y mitad oscura: detecta un borde, como el puente de la nariz o el pómulo." },
+    corner: { name: "Esquina", c: 125, v: [190, 185, 170, 75, 68, 72, 80, 178], cell: [5, 2], note: "Arco continuo claro frente a oscuro: comisura del ojo o del labio." },
+    spot:   { name: "Mancha oscura", c: 65, v: [160, 155, 168, 150, 162, 158, 170, 154], cell: [2, 2], note: "Todos los vecinos más claros (11111111, 0 transiciones): pupila o poro." },
+    noise:  { name: "Ruido", c: 128, v: [180, 72, 195, 60, 175, 85, 190, 68], cell: [1, 5], note: "Bits alternos 1-0-1-0 (U = 8). Sin estructura geométrica: va al bin 59." }
+  };
+
+  function drawRealFace(R) {
+    if (!stripImg.complete || !stripImg.naturalWidth) return;
+    var ctxO = cvOrig.getContext("2d");
+    var ctxL = cvLbp.getContext("2d");
+    var W = cvOrig.width, H = cvOrig.height;
+    ctxO.clearRect(0, 0, W, H);
+    ctxO.drawImage(stripImg, 0, 0, 128, 128, 0, 0, W, H);
+    // 8x8 grid overlay on real face
+    ctxO.strokeStyle = "rgba(110,168,255,0.34)";
+    ctxO.lineWidth = 1;
+    var step = W / 8;
+    for (var i = 1; i < 8; i++) {
+      ctxO.beginPath(); ctxO.moveTo(i * step, 0); ctxO.lineTo(i * step, H); ctxO.stroke();
+      ctxO.beginPath(); ctxO.moveTo(0, i * step); ctxO.lineTo(W, i * step); ctxO.stroke();
+    }
+    // Highlight sampled cell for current pattern
+    var cell = P[pat].cell;
+    ctxO.strokeStyle = "#5eead4";
+    ctxO.lineWidth = 2.5;
+    ctxO.strokeRect(cell[0] * step + 1, cell[1] * step + 1, step - 2, step - 2);
+
+    // Draw real LBP map for current R (frame index = R in [1..6])
+    ctxL.clearRect(0, 0, W, H);
+    ctxL.drawImage(stripImg, R * 128, 0, 128, 128, 0, 0, W, H);
+    ctxL.strokeStyle = "rgba(94,234,212,0.75)";
+    ctxL.lineWidth = 2.5;
+    ctxL.strokeRect(cell[0] * step + 1, cell[1] * step + 1, step - 2, step - 2);
+    document.getElementById("lbpCap").textContent = "R = " + R + " px";
+  }
+
+  document.getElementById("patSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    pat = b.getAttribute("data-pat");
+    this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    drawMlbp();
+  });
+  rS.addEventListener("input", function () { document.getElementById("rVal").textContent = rS.value; drawMlbp(); });
+
+  var animR = 2;
+  function drawMlbp() {
+    var target = parseInt(rS.value, 10);
+    drawRealFace(target);
+    var p = P[pat];
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+    function frame() {
+      animR += (target - animR) * 0.22;
+      if (Math.abs(target - animR) < 0.01) animR = target;
+      var rad = 28 + animR * 11.5;
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 1;
+      for (var x = 18; x < W; x += 18) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (var y = 18; y < H; y += 18) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.strokeStyle = "rgba(110,168,255,0.6)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (var i = 0; i < 8; i++) {
+        var ang = -Math.PI / 2 + i * Math.PI / 4;
+        var nx = cx + Math.cos(ang) * rad, ny = cy + Math.sin(ang) * rad;
+        var bit = p.v[i] >= p.c;
+        ctx.strokeStyle = bit ? "rgba(52,211,153,0.45)" : "rgba(248,113,113,0.4)";
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny); ctx.stroke();
+        var g = p.v[i];
+        ctx.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
+        ctx.beginPath(); ctx.arc(nx, ny, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = bit ? "#34d399" : "#f87171"; ctx.stroke(); ctx.lineWidth = 1.4;
+        ctx.fillStyle = g > 120 ? "#06080e" : "#fff"; ctx.font = "bold 10px JetBrains Mono, monospace";
+        ctx.fillText(g, nx, ny);
+      }
+      ctx.fillStyle = "rgb(" + p.c + "," + p.c + "," + p.c + ")";
+      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#6ea8ff"; ctx.stroke();
+      ctx.fillStyle = p.c > 120 ? "#06080e" : "#fff"; ctx.font = "bold 11.5px JetBrains Mono, monospace";
+      ctx.fillText(p.c, cx, cy);
+      if (animR !== target) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    var bits = p.v.map(function (v) { return v >= p.c ? 1 : 0; });
+    var U = 0; for (var j = 0; j < 8; j++) if (bits[j] !== bits[(j + 1) % 8]) U++;
+    document.getElementById("bits").innerHTML = bits.map(function (b) { return '<div class="bit b' + b + '">' + b + "</div>"; }).join("");
+    document.getElementById("patName").textContent = p.name;
+    var tag = document.getElementById("uTag");
+    tag.className = "tag " + (U <= 2 ? "c-ok" : "c-err");
+    tag.textContent = U <= 2 ? "Uniforme · U = " + U : "No uniforme · U = " + U;
+    var scale = target <= 2 ? "micro-textura" : target <= 4 ? "rasgos medios" : "macro-estructura";
+    document.getElementById("patNote").innerHTML = "<b>R = " + target + " · " + scale + ".</b> " + p.note;
+    document.getElementById("readout").textContent =
+      "código " + bits.join("") + " = " + parseInt(bits.join(""), 2) + "  ·  " + (U <= 2 ? "bin uniforme 1–58" : "bin 59") +
+      "  ·  bloque R=" + target + " → [" + ((target - 1) * 3776) + "…" + (target * 3776 - 1) + "]";
+  }
+
+  // ================= IOD CHART =================
+  var IOD = [
+    { iod: 10, tar: 11.87, far: 2.703, fta: 100.0 }, { iod: 12, tar: 14.66, far: 1.750, fta: 99.89 },
+    { iod: 16, tar: 24.64, far: 0.448, fta: 95.89 }, { iod: 20, tar: 27.63, far: 0.260, fta: 22.05 },
+    { iod: 24, tar: 32.43, far: 0.169, fta: 11.05 }, { iod: 30, tar: 34.35, far: 0.138, fta: 11.20 },
+    { iod: 36, tar: 34.48, far: 0.124, fta: 11.25 }, { iod: 48, tar: 33.19, far: 0.117, fta: 10.36 },
+    { iod: 60, tar: 36.25, far: 0.129, fta: 10.27 }
+  ];
+  var sel = 0;
+  function drawIod() {
+    var svg = document.getElementById("iodSvg");
+    var W = 560, H = 300, pl = 44, pr = 44, pt = 28, pb = 46, cw = W - pl - pr, ch = H - pt - pb;
+    function X(v) { return pl + (v - 8) / 54 * cw; }
+    function YT(v) { return pt + ch - v / 40 * ch; }
+    function YF(v) { return pt + ch - v / 3 * ch; }
+    function path(f) { return IOD.map(function (p, i) { return (i ? "L" : "M") + X(p.iod).toFixed(1) + "," + f(p).toFixed(1); }).join(" "); }
+    var h = "";
+    h += '<line x1="' + pl + '" y1="' + (pt + ch) + '" x2="' + (W - pr) + '" y2="' + (pt + ch) + '" stroke="rgba(255,255,255,0.15)"/>';
+    h += '<line x1="' + X(48.64) + '" y1="' + pt + '" x2="' + X(48.64) + '" y2="' + (pt + ch) + '" stroke="#5eead4" stroke-dasharray="4 4"/>';
+    h += '<text x="' + (X(48.64) - 8) + '" y="' + (pt + 16) + '" fill="#5eead4" font-size="11.5" text-anchor="end" font-family="JetBrains Mono">molde 48,6 px</text>';
+    h += '<path class="ln" d="' + path(function (p) { return YT(p.tar); }) + '" fill="none" stroke="#34d399" stroke-width="3" pathLength="1"/>';
+    h += '<path class="ln" d="' + path(function (p) { return YF(p.far); }) + '" fill="none" stroke="#f87171" stroke-width="3" pathLength="1"/>';
+    IOD.forEach(function (p, i) {
+      var r = i === sel ? 8 : 5;
+      h += '<circle cx="' + X(p.iod) + '" cy="' + YT(p.tar) + '" r="' + r + '" fill="#34d399" stroke="#06080e" stroke-width="2" data-i="' + i + '" style="cursor:pointer"/>';
+      h += '<circle cx="' + X(p.iod) + '" cy="' + YF(p.far) + '" r="' + r + '" fill="#f87171" stroke="#06080e" stroke-width="2" data-i="' + i + '" style="cursor:pointer"/>';
+      if (p.iod !== 12) {
+        h += '<text x="' + X(p.iod) + '" y="' + (H - 24) + '" fill="#5b6478" font-size="12" text-anchor="middle" font-family="JetBrains Mono">' + p.iod + "</text>";
+      }
+    });
+    h += '<text x="6" y="16" fill="#34d399" font-size="12.5" font-weight="700">● Aciertos (TAR %)</text>';
+    h += '<text x="' + (W - 6) + '" y="16" fill="#f87171" font-size="12.5" font-weight="700" text-anchor="end">● Impostores (FAR %)</text>';
+    h += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" fill="#5b6478" font-size="11.5" text-anchor="middle">distancia entre ojos (px) · pulsa un punto</text>';
+    svg.innerHTML = h;
+    svg.querySelectorAll(".ln").forEach(function (l) {
+      l.style.strokeDasharray = "1"; l.style.strokeDashoffset = "1";
+      l.getBoundingClientRect();
+      l.style.transition = "stroke-dashoffset 1.5s cubic-bezier(0.22,1,0.36,1) 0.25s";
+      l.style.strokeDashoffset = "0";
+    });
+    svg.querySelectorAll("circle").forEach(function (c) {
+      c.addEventListener("click", function () { sel = parseInt(c.getAttribute("data-i"), 10); drawIodStatic(); });
+    });
+    readIod();
+  }
+  function drawIodStatic() {
+    var svg = document.getElementById("iodSvg");
+    svg.querySelectorAll("circle").forEach(function (c) { c.setAttribute("r", parseInt(c.getAttribute("data-i"), 10) === sel ? 8 : 5); });
+    readIod();
+  }
+  function readIod() {
+    var p = IOD[sel];
+    document.getElementById("iodReadout").textContent =
+      "IOD " + p.iod + " px  ·  TAR " + fmt(p.tar, 2) + " %  ·  FAR " + fmt(p.far, 3) + " %  ·  Rechazo detector " + fmt(p.fta, 1) + " %";
+  }
+
+  // Start
+  var start = parseInt((location.hash || "#1").slice(1), 10);
+  go(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>

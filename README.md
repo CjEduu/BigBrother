@@ -3,6 +3,8 @@
 Práctica de Sistemas Biométricos (UMA) — grupo **EVE**: Eduardo Jiliberto Cañizal, Alberto Bravo
 Ramírez, Jorge Manuel Gutiérrez Melgar, Nacho Ferrer Tellez, Pablo Cervantes Pardo.
 
+- Presentación interactiva de todo el proyecto (datos, pipeline, MLBP, arquitectura, evals y ataques):
+  **[docs/presentacion.html](docs/presentacion.html)**.
 - Aproximación asignada: **Multiscale Local Binary Patterns (MLBP)** — explicación paso a paso en
   **[docs/MLBP.md](docs/MLBP.md)** y guía visual interactiva en
   **[docs/mlbp_interactivo.html](docs/mlbp_interactivo.html)**.
@@ -137,7 +139,8 @@ models/       YuNet (.onnx), proyección MLBP→LDA, filtro de cara, calibració
 data/fotos/   dataset/ (49 fotos del docente) + vinicius_junior/ (5 fotos nuestras, persona 50)
 data/ataques/ gemela_paula/ (2 fotos de la gemela de Aitana, solo para evaluar; no se inscriben)
 data/pruebas_cambios/ 45 fotos reales longitudinales / cambios de apariencia + manifest.json
-docs/         MLBP.md + mlbp_interactivo.html (explicación y laboratorio visual de MLBP) +
+docs/         presentacion.html (presentación interactiva completa del proyecto) +
+              MLBP.md + mlbp_interactivo.html (explicación y laboratorio visual de MLBP) +
               INFORME.md + ATAQUES_LITERATURA.md + ATAQUES_EMPIRICOS.md +
               EVAL_INTEROCULAR.md + EVAL_FAR.md + EVAL_CAMBIOS_APARIENCIA.md +
               LIMITACIONES_LITERATURA.md + resultados/
