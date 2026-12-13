@@ -323,34 +323,153 @@
   .chan.c2 { grid-column: 3 / 8; background: linear-gradient(90deg, rgba(251,191,36,0.16), rgba(251,191,36,0.03)); }
   .chan.c3 { grid-column: 5 / 8; background: linear-gradient(90deg, rgba(248,113,113,0.18), rgba(248,113,113,0.03)); }
 
-  /* 4. MLBP lab with real photo */
-  .lab { display: grid; grid-template-columns: 510px 1fr; gap: 26px; align-items: start; }
-  .real-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .real-box { background: #0b0f19; border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
-  .real-box canvas { display: block; width: 100%; height: auto; border-radius: 9px; image-rendering: pixelated; }
-  .real-box .cap { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .real-box .cap b { color: var(--cyan); }
-  .patch-row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
-  .patch-row canvas { display: block; border-radius: 14px; background: #0b0f19; border: 1px solid var(--line); }
-  .ctl { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-family: var(--mono); font-size: 14px; }
-  input[type="range"] { flex: 1; accent-color: var(--blue); cursor: pointer; }
-  .seg { display: flex; gap: 6px; margin-top: 12px; }
-  .seg button, .btn {
-    flex: 1; font-family: var(--sans); font-size: 13.5px; font-weight: 600; padding: 9px 10px;
-    border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--muted); cursor: pointer;
+  /* 4. MLBP step-by-step bit matrix + 8x8 spatial grid */
+  .mlbp-flow {
+    display: grid; grid-template-columns: 342px 28px 306px 28px 1fr;
+    align-items: stretch; gap: 0;
+  }
+  .mlbp-step {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 15px 16px; display: flex; flex-direction: column;
+  }
+  .mlbp-step-h {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mlbp-step-h .ttl { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .mlbp-step-h .tag { font-size: 10px; padding: 3px 8px; white-space: nowrap; }
+  .mlbp-arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    color: var(--cyan); font-family: var(--mono); font-size: 19px; font-weight: 700;
+  }
+  .mlbp-arrow span { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .r-pills { display: flex; gap: 4px; }
+  .r-pills button {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 4px 9px;
+    border-radius: 7px; border: 1px solid var(--line); background: var(--card2);
+    color: var(--muted); cursor: pointer; transition: all 0.2s;
+  }
+  .r-pills button.on { background: rgba(110,168,255,0.22); border-color: var(--blue); color: #fff; }
+
+  .px-grid {
+    display: grid; grid-template-columns: repeat(5, 50px); gap: 5px;
+    margin: auto; justify-content: center;
+  }
+  .px-cell {
+    position: relative; width: 50px; height: 50px; border-radius: 9px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 700;
+    border: 2px solid rgba(255,255,255,0.08); transition: transform 0.22s var(--ease), border-color 0.22s, opacity 0.22s, box-shadow 0.22s;
+  }
+  .px-cell.dim { opacity: 0.36; }
+  .px-cell.ctr {
+    border-color: var(--blue); box-shadow: 0 0 0 2px rgba(110,168,255,0.35), 0 0 18px rgba(110,168,255,0.35);
+    z-index: 2; transform: scale(1.04);
+  }
+  .px-cell.n1 { border-color: var(--ok); box-shadow: 0 0 12px -2px rgba(52,211,153,0.45); z-index: 1; }
+  .px-cell.n0 { border-color: var(--err); box-shadow: 0 0 12px -2px rgba(248,113,113,0.4); z-index: 1; }
+  .px-cell .idx {
+    position: absolute; top: 2px; left: 4px; font-size: 8.5px; font-weight: 700;
+    line-height: 1; opacity: 0.92;
+  }
+  .px-cell.n1 .idx { color: var(--ok); }
+  .px-cell.n0 .idx { color: var(--err); }
+  .px-cell.ctr .idx { color: var(--blue); }
+  .px-legend {
+    display: flex; justify-content: center; gap: 12px; margin-top: 10px;
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+  }
+  .px-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2.5px; margin-right: 5px; vertical-align: -1px; }
+
+  .bit-grid {
+    display: grid; grid-template-columns: repeat(3, 56px); gap: 6px;
+    margin: 2px auto 11px; justify-content: center;
+  }
+  .bg-cell {
+    position: relative; width: 56px; height: 56px; border-radius: 10px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 24px; font-weight: 800;
+    transition: all 0.25s var(--ease);
+  }
+  .bg-cell.b1 { background: rgba(52,211,153,0.16); color: var(--ok); border: 1.5px solid rgba(52,211,153,0.55); }
+  .bg-cell.b0 { background: rgba(248,113,113,0.12); color: var(--err); border: 1.5px solid rgba(248,113,113,0.45); }
+  .bg-cell.bc { background: rgba(110,168,255,0.16); color: var(--blue); border: 1.5px solid rgba(110,168,255,0.55); font-size: 13.5px; }
+  .bg-cell .bi { position: absolute; top: 3px; left: 5px; font-size: 9px; opacity: 0.72; font-weight: 600; }
+
+  .bits { display: flex; justify-content: center; gap: 4px; margin: 2px 0 9px; }
+  .bit {
+    width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+    font-family: var(--mono); font-size: 14.5px; font-weight: 700; transition: all 0.25s var(--ease);
+  }
+  .bit.b1 { background: rgba(52,211,153,0.16); color: var(--ok); border: 1px solid rgba(52,211,153,0.5); }
+  .bit.b0 { background: rgba(248,113,113,0.12); color: var(--err); border: 1px solid rgba(248,113,113,0.45); }
+  .code-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 9px; background: rgba(0,0,0,0.32); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; color: #dbe5f5;
+  }
+  .pat-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 10px; }
+  .pat-mini button {
+    font-family: var(--sans); font-size: 11.5px; font-weight: 600; padding: 6px 4px;
+    border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,0.03);
+    color: var(--muted); cursor: pointer; transition: all 0.2s;
+  }
+  .pat-mini button:hover { border-color: rgba(110,168,255,0.45); color: #fff; }
+  .pat-mini button.on { border-color: var(--cyan); background: rgba(94,234,212,0.14); color: var(--cyan); }
+
+  /* Step 3: Why divide into 8x8 zones */
+  .zone-top { display: flex; align-items: center; gap: 14px; }
+  .zone-svg {
+    width: 162px; height: 162px; flex: 0 0 auto; display: block;
+    border-radius: 11px; background: #070b15; border: 1px solid var(--line);
+  }
+  .zone-hists { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .zh-row {
+    padding: 6px 9px; border-radius: 9px; background: rgba(255,255,255,0.025);
+    border: 1px solid var(--line);
+  }
+  .zh-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 10.5px; margin-bottom: 4px;
+  }
+  .zh-head b { font-weight: 700; }
+  .zh-head span { color: var(--muted); font-size: 9.5px; }
+  .zh-bars { display: flex; align-items: flex-end; gap: 2px; height: 20px; }
+  .zh-bars i { flex: 1; border-radius: 2px 2px 0 0; opacity: 0.9; }
+  .zone-concat {
+    margin-top: 12px; display: flex; align-items: center; gap: 4px;
+    padding: 7px 9px; border-radius: 10px; background: rgba(0,0,0,0.32); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 10.5px;
+  }
+  .zc-seg {
+    padding: 3px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap;
+  }
+  .zc-dots { color: var(--dim); padding: 0 2px; }
+  .zone-why {
+    margin-top: 11px; font-size: 13px; color: var(--muted); line-height: 1.45;
+  }
+  .zone-why b { color: #fff; }
+
+  .mlbp-formula {
+    margin-top: 18px; padding: 14px 20px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .mf-eq { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+  .mf-pill {
+    padding: 7px 13px; border-radius: 10px; background: rgba(255,255,255,0.035);
+    border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: #fff; white-space: nowrap;
+  }
+  .mf-pill span { color: var(--muted); font-size: 11.5px; margin-left: 4px; }
+  .mf-pill.tot { background: rgba(94,234,212,0.12); border-color: rgba(94,234,212,0.45); color: var(--cyan); font-weight: 700; }
+  .mf-op { font-family: var(--mono); font-size: 16px; color: var(--dim); font-weight: 700; }
+  .mf-note { font-size: 12.5px; color: var(--muted); text-align: right; line-height: 1.35; }
+  .btn {
+    flex: none; font-family: var(--sans); font-size: 13.5px; font-weight: 600; padding: 9px 12px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card2);
+    text-decoration: none; color: var(--fg); display: inline-flex; gap: 8px; align-items: center; cursor: pointer;
     transition: all 0.2s;
   }
-  .seg button.on { background: var(--blue); color: #06080e; border-color: var(--blue); }
-  .btn { flex: none; text-decoration: none; color: var(--fg); display: inline-flex; gap: 8px; align-items: center; }
   .btn:hover { border-color: var(--blue); }
-  .bits { display: flex; gap: 6px; margin: 12px 0; }
-  .bit {
-    width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center;
-    font-family: var(--mono); font-size: 18px; font-weight: 700; transition: all 0.3s var(--ease);
-  }
-  .bit.b1 { background: rgba(52,211,153,0.15); color: var(--ok); border: 1px solid rgba(52,211,153,0.5); }
-  .bit.b0 { background: rgba(248,113,113,0.12); color: var(--err); border: 1px solid rgba(248,113,113,0.45); }
-  .readout { font-family: var(--mono); font-size: 12.5px; color: #c4cbd9; background: rgba(0,0,0,0.3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; }
 
   /* 5. Versus */
   .vs { display: grid; grid-template-columns: 1fr 130px 1fr; align-items: center; gap: 12px; }
@@ -621,7 +740,7 @@
       </div>
       <div class="face-meta">
         <span class="dot"></span>
-        <span>MLBP · 8×8 · P=8 · R=1…6</span>
+        <span>MLBP · 8×8 · P=8 · R=8</span>
         <b id="heroScanLbl">SCANNING</b>
       </div>
     </div>
@@ -689,49 +808,131 @@
     </div>
   </section>
 
-  <!-- ============ 4 · MLBP LAB CON FOTO REAL ============ -->
+  <!-- ============ 4 · MLBP PASO A PASO (MATRIZ DE BITS + REJILLA 8×8) ============ -->
   <section class="slide">
-    <h2 data-a>Cómo funciona MLBP sobre una cara real</h2>
+    <h2 data-a>Cómo funciona MLBP paso a paso</h2>
+    <p class="lead" data-a>Codificamos cada píxel frente a sus 8 vecinos a radio R y agrupamos los códigos <b>por zonas (8×8)</b>.</p>
     <div class="body">
-      <div class="lab">
-        <div data-a="left">
-          <div class="real-pair">
-            <div class="real-box">
-              <canvas id="viniOrig" width="224" height="224"></canvas>
-              <div class="cap">Cara real · rejilla <b>8×8</b></div>
-            </div>
-            <div class="real-box">
-              <canvas id="viniLbp" width="224" height="224"></canvas>
-              <div class="cap">Mapa MLBP · <b id="lbpCap">R = 2 px</b></div>
+      <div class="mlbp-flow" id="mlbpMat">
+        <!-- Paso 1: Matriz 5x5 de intensidades -->
+        <div class="mlbp-step" data-a="left">
+          <div class="mlbp-step-h">
+            <span class="ttl"><span class="st-num">01</span>Un píxel y sus vecinos</span>
+            <div class="r-pills" id="rPills">
+              <button type="button" class="on" data-r="1">R=1</button>
+              <button type="button" data-r="2">R=2</button>
             </div>
           </div>
-          <div class="ctl"><span>Radio R = <b id="rVal">2</b> px</span><input type="range" id="rSlider" min="1" max="6" value="2"></div>
-          <div class="seg" id="patSeg">
-            <button class="on" data-pat="edge">Borde</button>
-            <button data-pat="corner">Esquina</button>
-            <button data-pat="spot">Mancha</button>
-            <button data-pat="noise">Ruido</button>
+          <div class="px-grid" id="pxGrid"></div>
+          <div class="px-legend">
+            <span><i style="background:var(--blue)"></i>centro c</span>
+            <span><i style="background:var(--ok)"></i>≥ c → 1</span>
+            <span><i style="background:var(--err)"></i>&lt; c → 0</span>
           </div>
         </div>
 
-        <div data-a="right">
-          <div class="patch-row">
-            <canvas id="mlbpCanvas" width="220" height="220"></canvas>
-            <div>
-              <div class="row" style="align-items:center;justify-content:space-between;gap:10px">
-                <h3 style="font-size:21px" id="patName">Borde vertical</h3>
-                <span class="tag c-ok" id="uTag">Uniforme</span>
-              </div>
-              <div class="bits" id="bits"></div>
-              <p class="muted" style="font-size:15px;line-height:1.45" id="patNote"></p>
-            </div>
+        <div class="mlbp-arrow" data-a="fade">→<span>≥ c</span></div>
+
+        <!-- Paso 2: Matriz 3x3 de bits y código binario -->
+        <div class="mlbp-step" data-a="pop">
+          <div class="mlbp-step-h">
+            <span class="ttl"><span class="st-num">02</span>Bits → bin (1–59)</span>
+            <span class="tag ok" id="uTag">U = 2 · OK</span>
           </div>
-          <div class="readout" id="readout" style="margin-top:16px"></div>
-          <div class="grid g2" style="margin-top:16px;gap:14px">
-            <div class="card" style="padding:14px 16px"><h3 style="font-size:15.5px">¿Por qué 59 bins?</h3><p style="font-size:13.5px">Solo <b>58</b> de los 256 códigos tienen ≤ 2 transiciones (bordes, esquinas, planos); los otros 198 van al bin 59.</p></div>
-            <div class="card" style="padding:14px 16px"><h3 style="font-size:15.5px">¿Qué cambia con R?</h3><p style="font-size:13.5px"><b>R=1</b> capta poros y arrugas finas; <b>R=6</b> captura cejas, pómulos y contorno facial.</p></div>
+          <div class="bit-grid" id="bitGrid"></div>
+          <div class="bits" id="bits"></div>
+          <div class="code-line">
+            <span id="codeDec">11110000₂ = 240</span>
+            <b id="codeBin" class="c-ok">bin 1–58</b>
+          </div>
+          <div class="pat-mini" id="patMini">
+            <button type="button" class="on" data-idx="0">Borde</button>
+            <button type="button" data-idx="1">Esquina</button>
+            <button type="button" data-idx="2">Mancha</button>
+            <button type="button" data-idx="3">Ruido</button>
           </div>
         </div>
+
+        <div class="mlbp-arrow" data-a="fade">→<span>8×8</span></div>
+
+        <!-- Paso 3: Por qué se divide la cara en rejilla 8x8 -->
+        <div class="mlbp-step" data-a="right">
+          <div class="mlbp-step-h">
+            <span class="ttl"><span class="st-num">03</span>¿Por qué dividir en 8×8?</span>
+            <span class="tag blue">64 ZONAS</span>
+          </div>
+          <div class="zone-top">
+            <svg class="zone-svg" viewBox="0 0 160 160" aria-hidden="true">
+              <!-- Minimalist aligned face silhouette -->
+              <ellipse cx="80" cy="82" rx="52" ry="66" fill="rgba(110,168,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="1.4"/>
+              <path d="M46 54 Q56 48 66 53 M94 53 Q104 48 114 54" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="56" cy="63" rx="8" ry="4.2" fill="rgba(255,255,255,0.22)"/>
+              <ellipse cx="104" cy="63" rx="8" ry="4.2" fill="rgba(255,255,255,0.22)"/>
+              <path d="M80 62 L76 92 Q80 96 84 92" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M62 118 Q80 128 98 118" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- 8x8 spatial grid (20px per cell) -->
+              <g stroke="rgba(255,255,255,0.13)" stroke-width="1">
+                <path d="M20 0V160 M40 0V160 M60 0V160 M80 0V160 M100 0V160 M120 0V160 M140 0V160"/>
+                <path d="M0 20H160 M0 40H160 M0 60H160 M0 80H160 M0 100H160 M0 120H160 M0 140H160"/>
+              </g>
+              <!-- Highlighted spatial cells -->
+              <rect x="40" y="60" width="20" height="20" fill="rgba(94,234,212,0.30)" stroke="#5eead4" stroke-width="2"/>
+              <rect x="60" y="80" width="20" height="20" fill="rgba(110,168,255,0.32)" stroke="#6ea8ff" stroke-width="2"/>
+              <rect x="80" y="120" width="20" height="20" fill="rgba(167,139,250,0.32)" stroke="#a78bfa" stroke-width="2"/>
+              <text x="50" y="73" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">26</text>
+              <text x="70" y="93" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">35</text>
+              <text x="90" y="133" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">52</text>
+            </svg>
+
+            <div class="zone-hists">
+              <div class="zh-row" style="border-color:rgba(94,234,212,0.38)">
+                <div class="zh-head"><b style="color:var(--cyan)">Celda 26 · Ojo</b><span>59 bins</span></div>
+                <div class="zh-bars">
+                  <i style="height:35%;background:var(--cyan)"></i><i style="height:85%;background:var(--cyan)"></i><i style="height:60%;background:var(--cyan)"></i><i style="height:25%;background:var(--cyan)"></i><i style="height:95%;background:var(--cyan)"></i><i style="height:40%;background:var(--cyan)"></i><i style="height:75%;background:var(--cyan)"></i><i style="height:50%;background:var(--cyan)"></i><i style="height:30%;background:var(--cyan)"></i><i style="height:65%;background:var(--err)"></i>
+                </div>
+              </div>
+              <div class="zh-row" style="border-color:rgba(110,168,255,0.38)">
+                <div class="zh-head"><b style="color:var(--blue)">Celda 35 · Nariz</b><span>59 bins</span></div>
+                <div class="zh-bars">
+                  <i style="height:80%;background:var(--blue)"></i><i style="height:30%;background:var(--blue)"></i><i style="height:45%;background:var(--blue)"></i><i style="height:90%;background:var(--blue)"></i><i style="height:55%;background:var(--blue)"></i><i style="height:70%;background:var(--blue)"></i><i style="height:20%;background:var(--blue)"></i><i style="height:40%;background:var(--blue)"></i><i style="height:85%;background:var(--blue)"></i><i style="height:45%;background:var(--err)"></i>
+                </div>
+              </div>
+              <div class="zh-row" style="border-color:rgba(167,139,250,0.38)">
+                <div class="zh-head"><b style="color:var(--violet)">Celda 52 · Boca</b><span>59 bins</span></div>
+                <div class="zh-bars">
+                  <i style="height:25%;background:var(--violet)"></i><i style="height:50%;background:var(--violet)"></i><i style="height:95%;background:var(--violet)"></i><i style="height:70%;background:var(--violet)"></i><i style="height:30%;background:var(--violet)"></i><i style="height:85%;background:var(--violet)"></i><i style="height:60%;background:var(--violet)"></i><i style="height:35%;background:var(--violet)"></i><i style="height:45%;background:var(--violet)"></i><i style="height:75%;background:var(--err)"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="zone-concat">
+            <span class="zc-seg" style="background:rgba(94,234,212,0.16);color:var(--cyan)">Ojo (59)</span>
+            <span class="zc-dots">…</span>
+            <span class="zc-seg" style="background:rgba(110,168,255,0.16);color:var(--blue)">Nariz (59)</span>
+            <span class="zc-dots">…</span>
+            <span class="zc-seg" style="background:rgba(167,139,250,0.16);color:var(--violet)">Boca (59)</span>
+            <span class="zc-dots">→</span>
+            <span style="color:#fff;font-weight:700;margin-left:auto">3.776 / R</span>
+          </div>
+
+          <p class="zone-why">
+            El código se calcula en <b>cada píxel</b>, pero el histograma se cuenta <b>por celda</b>: así guardamos <b>qué textura hay y dónde está</b> (sin mezclar ojos, nariz y boca).
+          </p>
+        </div>
+      </div>
+
+      <div class="mlbp-formula" data-a style="--i:4">
+        <div class="mf-eq">
+          <div class="mf-pill">6 radios<span>R=1…6</span></div>
+          <span class="mf-op">×</span>
+          <div class="mf-pill">64 zonas<span>rejilla 8×8</span></div>
+          <span class="mf-op">×</span>
+          <div class="mf-pill">59 bins<span>58 + ruido</span></div>
+          <span class="mf-op">=</span>
+          <div class="mf-pill tot">22.656 floats</div>
+        </div>
+        <div class="mf-note"><b>R=1</b> capta poros y arrugas · <b>R=6</b> capta cejas y contorno.</div>
       </div>
     </div>
   </section>
@@ -1365,7 +1566,7 @@
     blobs[2].style.transform = "translate(" + (Math.sin(a * 1.3) * -14) + "vmax," + (Math.cos(a * 0.7) * -10) + "vmax)";
     if (history.replaceState) history.replaceState(null, "", "#" + (n + 1));
     runCounters(slides[n]);
-    if (slides[n].querySelector("#mlbpCanvas")) drawMlbp();
+    if (slides[n].querySelector("#mlbpMat")) drawMlbp();
     if (slides[n].querySelector("#iodSvg")) drawIod();
     if (heroCtrl) heroCtrl.setActive(n === 0);
     if (demoCtrl) demoCtrl.setActive(slides[n].id === "demoSlide");
@@ -1439,113 +1640,148 @@
   });
   lb.addEventListener("click", function () { lb.classList.remove("open"); });
 
-  // ================= MLBP LAB (REAL FACE + 8-NEIGHBOR ZOOM) =================
-  var stripImg = new Image();
-  stripImg.src = "resultados/presentacion_mlbp_vini_strip.png";
-  stripImg.onload = function () { drawRealFace(parseInt(rS.value, 10)); };
-
-  var cvOrig = document.getElementById("viniOrig");
-  var cvLbp = document.getElementById("viniLbp");
-  var cv = document.getElementById("mlbpCanvas");
-  var rS = document.getElementById("rSlider");
-  var pat = "edge";
-  var P = {
-    edge:   { name: "Borde vertical", c: 120, v: [185, 190, 175, 160, 65, 58, 62, 70], cell: [4, 3], note: "Mitad clara y mitad oscura: detecta un borde, como el puente de la nariz o el pómulo." },
-    corner: { name: "Esquina", c: 125, v: [190, 185, 170, 75, 68, 72, 80, 178], cell: [5, 2], note: "Arco continuo claro frente a oscuro: comisura del ojo o del labio." },
-    spot:   { name: "Mancha oscura", c: 65, v: [160, 155, 168, 150, 162, 158, 170, 154], cell: [2, 2], note: "Todos los vecinos más claros (11111111, 0 transiciones): pupila o poro." },
-    noise:  { name: "Ruido", c: 128, v: [180, 72, 195, 60, 175, 85, 190, 68], cell: [1, 5], note: "Bits alternos 1-0-1-0 (U = 8). Sin estructura geométrica: va al bin 59." }
-  };
-
-  function drawRealFace(R) {
-    if (!stripImg.complete || !stripImg.naturalWidth) return;
-    var ctxO = cvOrig.getContext("2d");
-    var ctxL = cvLbp.getContext("2d");
-    var W = cvOrig.width, H = cvOrig.height;
-    ctxO.clearRect(0, 0, W, H);
-    ctxO.drawImage(stripImg, 0, 0, 128, 128, 0, 0, W, H);
-    // 8x8 grid overlay on real face
-    ctxO.strokeStyle = "rgba(110,168,255,0.34)";
-    ctxO.lineWidth = 1;
-    var step = W / 8;
-    for (var i = 1; i < 8; i++) {
-      ctxO.beginPath(); ctxO.moveTo(i * step, 0); ctxO.lineTo(i * step, H); ctxO.stroke();
-      ctxO.beginPath(); ctxO.moveTo(0, i * step); ctxO.lineTo(W, i * step); ctxO.stroke();
+  // ================= MLBP STEP-BY-STEP BIT MATRIX (SLIDE 4) =================
+  var MLBP_PATS = [
+    {
+      id: "edge", name: "Borde", note: "Mitad clara y mitad oscura (U = 2): detecta contornos como el puente nasal o la mandíbula.",
+      m: [
+        [198, 194, 190, 192, 188],
+        [188, 186, 182, 184, 180],
+        [ 66,  68, 120, 178, 174],
+        [ 62,  64,  60,  58,  54],
+        [ 58,  56,  54,  52,  50]
+      ]
+    },
+    {
+      id: "corner", name: "Esquina", note: "Bloque claro en un cuadrante (U = 2): capta comisuras de ojos, labios o cejas.",
+      m: [
+        [196, 190, 184,  64,  58],
+        [192, 186, 178,  62,  56],
+        [184, 176, 125,  60,  54],
+        [ 68,  64,  60,  56,  52],
+        [ 62,  58,  55,  52,  48]
+      ]
+    },
+    {
+      id: "spot", name: "Mancha / poro", note: "Todos los vecinos iguales (U = 0). Cambia a R=2 para ver cómo el radio capta otra escala.",
+      m: [
+        [ 55,  58,  60,  56,  52],
+        [ 58, 178, 184, 176,  60],
+        [ 62, 182,  65, 180,  58],
+        [ 56, 174, 186, 172,  54],
+        [ 50,  54,  58,  52,  48]
+      ]
+    },
+    {
+      id: "noise", name: "Ruido (bin 59)", note: "Bits alternos 1-0-1-0 (U = 8 > 2): sin estructura facial, se agrupa en el bin de ruido.",
+      m: [
+        [190,  62, 185,  60, 192],
+        [ 64, 184,  68, 192,  65],
+        [188,  60, 128,  64, 186],
+        [ 62, 194,  66, 182,  58],
+        [192,  58, 184,  62, 188]
+      ]
     }
-    // Highlight sampled cell for current pattern
-    var cell = P[pat].cell;
-    ctxO.strokeStyle = "#5eead4";
-    ctxO.lineWidth = 2.5;
-    ctxO.strokeRect(cell[0] * step + 1, cell[1] * step + 1, step - 2, step - 2);
+  ];
+  // Clockwise 8 neighbors from top-left: [dr, dc] and their slot in 3x3 bit grid (0..8)
+  var RING_DIR = [
+    [-1, -1, 0], [-1, 0, 1], [-1, 1, 2], [0, 1, 5],
+    [ 1,  1, 8], [ 1, 0, 7], [ 1,-1, 6], [0,-1, 3]
+  ];
+  var mlbpPatIdx = 0;
+  var mlbpR = 1;
 
-    // Draw real LBP map for current R (frame index = R in [1..6])
-    ctxL.clearRect(0, 0, W, H);
-    ctxL.drawImage(stripImg, R * 128, 0, 128, 128, 0, 0, W, H);
-    ctxL.strokeStyle = "rgba(94,234,212,0.75)";
-    ctxL.lineWidth = 2.5;
-    ctxL.strokeRect(cell[0] * step + 1, cell[1] * step + 1, step - 2, step - 2);
-    document.getElementById("lbpCap").textContent = "R = " + R + " px";
+  function evalPat(p, R) {
+    var c = p.m[2][2];
+    var bits = [];
+    for (var i = 0; i < 8; i++) {
+      var v = p.m[2 + RING_DIR[i][0] * R][2 + RING_DIR[i][1] * R];
+      bits.push(v >= c ? 1 : 0);
+    }
+    var U = 0;
+    for (var j = 0; j < 8; j++) if (bits[j] !== bits[(j + 1) % 8]) U++;
+    return { c: c, bits: bits, U: U, dec: parseInt(bits.join(""), 2) };
   }
 
-  document.getElementById("patSeg").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    pat = b.getAttribute("data-pat");
-    this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-    drawMlbp();
-  });
-  rS.addEventListener("input", function () { document.getElementById("rVal").textContent = rS.value; drawMlbp(); });
+  var rPillsEl = document.getElementById("rPills");
+  if (rPillsEl) {
+    rPillsEl.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      mlbpR = parseInt(b.getAttribute("data-r"), 10);
+      rPillsEl.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      drawMlbp();
+    });
+  }
+  var patMiniEl = document.getElementById("patMini");
+  if (patMiniEl) {
+    patMiniEl.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      mlbpPatIdx = parseInt(b.getAttribute("data-idx"), 10);
+      drawMlbp();
+    });
+  }
 
-  var animR = 2;
   function drawMlbp() {
-    var target = parseInt(rS.value, 10);
-    drawRealFace(target);
-    var p = P[pat];
-    var ctx = cv.getContext("2d");
-    var W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
-    function frame() {
-      animR += (target - animR) * 0.22;
-      if (Math.abs(target - animR) < 0.01) animR = target;
-      var rad = 28 + animR * 11.5;
-      ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 1;
-      for (var x = 18; x < W; x += 18) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      for (var y = 18; y < H; y += 18) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      ctx.strokeStyle = "rgba(110,168,255,0.6)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (var i = 0; i < 8; i++) {
-        var ang = -Math.PI / 2 + i * Math.PI / 4;
-        var nx = cx + Math.cos(ang) * rad, ny = cy + Math.sin(ang) * rad;
-        var bit = p.v[i] >= p.c;
-        ctx.strokeStyle = bit ? "rgba(52,211,153,0.45)" : "rgba(248,113,113,0.4)";
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny); ctx.stroke();
-        var g = p.v[i];
-        ctx.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
-        ctx.beginPath(); ctx.arc(nx, ny, 14, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = bit ? "#34d399" : "#f87171"; ctx.stroke(); ctx.lineWidth = 1.4;
-        ctx.fillStyle = g > 120 ? "#06080e" : "#fff"; ctx.font = "bold 10px JetBrains Mono, monospace";
-        ctx.fillText(g, nx, ny);
-      }
-      ctx.fillStyle = "rgb(" + p.c + "," + p.c + "," + p.c + ")";
-      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = "#6ea8ff"; ctx.stroke();
-      ctx.fillStyle = p.c > 120 ? "#06080e" : "#fff"; ctx.font = "bold 11.5px JetBrains Mono, monospace";
-      ctx.fillText(p.c, cx, cy);
-      if (animR !== target) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+    var p = MLBP_PATS[mlbpPatIdx];
+    var ev = evalPat(p, mlbpR);
 
-    var bits = p.v.map(function (v) { return v >= p.c ? 1 : 0; });
-    var U = 0; for (var j = 0; j < 8; j++) if (bits[j] !== bits[(j + 1) % 8]) U++;
-    document.getElementById("bits").innerHTML = bits.map(function (b) { return '<div class="bit b' + b + '">' + b + "</div>"; }).join("");
-    document.getElementById("patName").textContent = p.name;
-    var tag = document.getElementById("uTag");
-    tag.className = "tag " + (U <= 2 ? "c-ok" : "c-err");
-    tag.textContent = U <= 2 ? "Uniforme · U = " + U : "No uniforme · U = " + U;
-    var scale = target <= 2 ? "micro-textura" : target <= 4 ? "rasgos medios" : "macro-estructura";
-    document.getElementById("patNote").innerHTML = "<b>R = " + target + " · " + scale + ".</b> " + p.note;
-    document.getElementById("readout").textContent =
-      "código " + bits.join("") + " = " + parseInt(bits.join(""), 2) + "  ·  " + (U <= 2 ? "bin uniforme 1–58" : "bin 59") +
-      "  ·  bloque R=" + target + " → [" + ((target - 1) * 3776) + "…" + (target * 3776 - 1) + "]";
+    // Map active neighbor coordinates -> bit index 0..7
+    var nbMap = {};
+    for (var i = 0; i < 8; i++) {
+      var nr = 2 + RING_DIR[i][0] * mlbpR;
+      var nc = 2 + RING_DIR[i][1] * mlbpR;
+      nbMap[nr + "," + nc] = { idx: i, bit: ev.bits[i] };
+    }
+
+    // 1) 5x5 pixel matrix
+    var pxHtml = "";
+    for (var r = 0; r < 5; r++) {
+      for (var c = 0; c < 5; c++) {
+        var v = p.m[r][c];
+        var fg = v > 126 ? "#06080e" : "#eef2f8";
+        var cls = "px-cell";
+        var badge = "";
+        if (r === 2 && c === 2) {
+          cls += " ctr";
+          badge = '<span class="idx">c</span>';
+        } else if (nbMap[r + "," + c]) {
+          var nb = nbMap[r + "," + c];
+          cls += nb.bit ? " n1" : " n0";
+          badge = '<span class="idx">b' + nb.idx + '</span>';
+        } else {
+          cls += " dim";
+        }
+        pxHtml += '<div class="' + cls + '" style="background:rgb(' + v + ',' + v + ',' + v + ');color:' + fg + '">' + badge + v + '</div>';
+      }
+    }
+    document.getElementById("pxGrid").innerHTML = pxHtml;
+
+    // 2) 3x3 bit matrix
+    var grid3 = new Array(9);
+    grid3[4] = '<div class="bg-cell bc">c=' + ev.c + '</div>';
+    for (var k = 0; k < 8; k++) {
+      var b = ev.bits[k];
+      grid3[RING_DIR[k][2]] = '<div class="bg-cell b' + b + '"><span class="bi">b' + k + '</span>' + b + '</div>';
+    }
+    document.getElementById("bitGrid").innerHTML = grid3.join("");
+
+    // 8-bit sequence + readout
+    document.getElementById("bits").innerHTML = ev.bits.map(function (b) {
+      return '<div class="bit b' + b + '">' + b + '</div>';
+    }).join("");
+    var uTag = document.getElementById("uTag");
+    uTag.className = "tag " + (ev.U <= 2 ? "ok" : "err");
+    uTag.textContent = "U = " + ev.U + (ev.U <= 2 ? " · OK" : " · RUIDO");
+    document.getElementById("codeDec").textContent = ev.bits.join("") + "₂ = " + ev.dec;
+    var cBin = document.getElementById("codeBin");
+    cBin.className = ev.U <= 2 ? "c-ok" : "c-err";
+    cBin.textContent = ev.U <= 2 ? "bin 1–58 (R=" + mlbpR + ")" : "bin 59 (ruido)";
+
+    if (patMiniEl) {
+      patMiniEl.querySelectorAll("button").forEach(function (btn, idx) {
+        btn.classList.toggle("on", idx === mlbpPatIdx);
+      });
+    }
   }
 
   // ================= IOD CHART =================
@@ -1748,9 +1984,7 @@
       "  vec3 outCol = baseCol;" +
       "  float mask = smoothstep(uScanY - 0.007, uScanY + 0.007, vUv.y);" +
       "  if (headA > 0.01 && mask > 0.001) {" +
-      "    float m1 = lbpNri(vUv, 2.4);" +
-      "    float m2 = lbpNri(vUv, 5.4);" +
-      "    float code = mix(m1, m2, 0.48);" +
+      "    float code = lbpNri(vUv, 8.0);" +
       "    vec3 lbpCol = mlbpRamp(code);" +
       "    float shade = dot(sc.rgb, vec3(0.299, 0.587, 0.114));" +
       "    lbpCol *= (0.74 + 0.38 * shade);" +
