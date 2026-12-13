@@ -241,14 +241,40 @@
     background: var(--card2); border: 1px solid var(--line); color: #d5dbe7;
   }
   .chip.hl { border-color: rgba(110,168,255,0.5); color: var(--blue); background: rgba(110,168,255,0.08); }
-  .cover .face-mask {
-    position: absolute; right: 64px; top: 96px; width: 410px; height: 500px;
-    filter: drop-shadow(0 0 28px rgba(110,168,255,0.22));
+  .cover .face-stage {
+    position: absolute; right: 44px; top: 62px; width: 456px; height: 568px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
   }
-  .slide.active .scanline { animation: scanY 4.5s ease-in-out infinite; }
-  @keyframes scanY { 0%, 100% { transform: translateY(0); opacity: 0.25; } 50% { transform: translateY(250px); opacity: 0.8; } }
-  .slide.active .pulse-ring { animation: pulseNode 2.6s ease-in-out infinite; transform-origin: 256px 240px; }
-  @keyframes pulseNode { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.06); } }
+  .cover .face-stage::before {
+    content: ""; position: absolute; inset: 36px 28px 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 46%, rgba(94,234,212,0.14), rgba(110,168,255,0.08) 46%, transparent 72%);
+    filter: blur(22px);
+  }
+  .face-frame {
+    position: relative; width: 456px; height: 534px;
+  }
+  .face-frame canvas {
+    display: block; width: 100%; height: 100%;
+  }
+  .face-frame .fc {
+    position: absolute; width: 22px; height: 22px;
+    border-color: rgba(94,234,212,0.55); border-style: solid; border-width: 0;
+  }
+  .face-frame .fc.tl { top: 8px; left: 20px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+  .face-frame .fc.tr { top: 8px; right: 20px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+  .face-frame .fc.bl { bottom: 8px; left: 20px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+  .face-frame .fc.br { bottom: 8px; right: 20px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+  .face-meta {
+    margin-top: 6px; display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.08em;
+  }
+  .face-meta .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  .face-meta b { color: var(--cyan); font-weight: 700; }
 
   /* 3. Pipeline (upgraded glowing beam) */
   .pipe-wrap { position: relative; padding: 14px 0 8px; }
@@ -427,95 +453,19 @@
 
   <!-- ============ 1 · PORTADA ============ -->
   <section class="slide cover">
-    <!-- MLBP Biometric Face Mask + 8x8 Grid + Circular Neighbor Kernel -->
-    <svg class="face-mask" viewBox="0 0 380 460" data-a="fade" style="--i:4" aria-hidden="true">
-      <defs>
-        <linearGradient id="maskStroke" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#6ea8ff" stop-opacity="0.9"/>
-          <stop offset="55%" stop-color="#a78bfa" stop-opacity="0.75"/>
-          <stop offset="100%" stop-color="#5eead4" stop-opacity="0.9"/>
-        </linearGradient>
-        <linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#5eead4" stop-opacity="0"/>
-          <stop offset="50%" stop-color="#5eead4" stop-opacity="0.35"/>
-          <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
-        </linearGradient>
-        <clipPath id="faceClip">
-          <path d="M190,46 C262,46 312,102 312,188 C312,248 296,304 268,348 C246,384 218,408 190,408 C162,408 134,384 112,348 C84,304 68,248 68,188 C68,102 118,46 190,46 Z"/>
-        </clipPath>
-      </defs>
-
-      <!-- Subtle 8x8 LBP grid clipped inside the face mask -->
-      <g clip-path="url(#faceClip)">
-        <rect x="64" y="42" width="252" height="370" fill="rgba(110,168,255,0.045)"/>
-        <g stroke="rgba(110,168,255,0.22)" stroke-width="1">
-          <line x1="99" y1="42" x2="99" y2="412"/><line x1="130" y1="42" x2="130" y2="412"/>
-          <line x1="160" y1="42" x2="160" y2="412"/><line x1="190" y1="42" x2="190" y2="412"/>
-          <line x1="220" y1="42" x2="220" y2="412"/><line x1="250" y1="42" x2="250" y2="412"/>
-          <line x1="281" y1="42" x2="281" y2="412"/>
-          <line x1="64" y1="88" x2="316" y2="88"/><line x1="64" y1="134" x2="316" y2="134"/>
-          <line x1="64" y1="180" x2="316" y2="180"/><line x1="64" y1="226" x2="316" y2="226"/>
-          <line x1="64" y1="272" x2="316" y2="272"/><line x1="64" y1="318" x2="316" y2="318"/>
-          <line x1="64" y1="364" x2="316" y2="364"/>
-        </g>
-        <!-- Animated biometric scan beam -->
-        <rect class="scanline" x="64" y="55" width="252" height="44" fill="url(#scanGrad)"/>
-      </g>
-
-      <!-- Corner alignment brackets (128x128 bounding box) -->
-      <g stroke="#5eead4" stroke-width="2" fill="none" opacity="0.65">
-        <path d="M52,72 L52,36 L88,36"/>
-        <path d="M292,36 L328,36 L328,72"/>
-        <path d="M52,384 L52,420 L88,420"/>
-        <path d="M292,420 L328,420 L328,384"/>
-      </g>
-
-      <!-- Stylized biometric face wireframe mask -->
-      <g fill="none" stroke="url(#maskStroke)" stroke-linecap="round" stroke-linejoin="round">
-        <!-- Outer face silhouette -->
-        <path d="M190,46 C262,46 312,102 312,188 C312,248 296,304 268,348 C246,384 218,408 190,408 C162,408 134,384 112,348 C84,304 68,248 68,188 C68,102 118,46 190,46 Z" stroke-width="2.2"/>
-        <!-- Eyebrows -->
-        <path d="M104,162 Q135,146 168,160" stroke-width="2" opacity="0.85"/>
-        <path d="M212,160 Q245,146 276,162" stroke-width="2" opacity="0.85"/>
-        <!-- Eyes -->
-        <path d="M108,190 Q138,172 166,190 Q138,205 108,190 Z" stroke-width="2"/>
-        <path d="M214,190 Q242,172 272,190 Q242,205 214,190 Z" stroke-width="2"/>
-        <!-- Nose bridge & base -->
-        <path d="M190,174 L190,256 M172,262 Q190,274 208,262" stroke-width="1.8" opacity="0.85"/>
-        <!-- Mouth -->
-        <path d="M146,318 Q190,308 234,318 Q190,342 146,318 Z" stroke-width="1.8" opacity="0.85"/>
-        <!-- Mesh triangulation lines (5 landmarks) -->
-        <path d="M138,190 L242,190 L190,262 Z M138,190 L152,318 L228,318 L242,190 M190,262 L152,318 M190,262 L228,318" stroke="rgba(94,234,212,0.28)" stroke-width="1.1" stroke-dasharray="4 4"/>
-      </g>
-
-      <!-- 5 YuNet landmark points -->
-      <g fill="#5eead4">
-        <circle cx="138" cy="190" r="4.5"/>
-        <circle cx="242" cy="190" r="4.5"/>
-        <circle cx="190" cy="262" r="4"/>
-        <circle cx="152" cy="318" r="3.5"/>
-        <circle cx="228" cy="318" r="3.5"/>
-      </g>
-
-      <!-- Highlighted circular MLBP (P=8) neighborhood kernel on right cheek -->
-      <g class="pulse-ring">
-        <circle cx="256" cy="240" r="44" fill="rgba(6,8,14,0.55)" stroke="#6ea8ff" stroke-width="1.6" stroke-dasharray="5 4"/>
-        <circle cx="256" cy="240" r="24" fill="none" stroke="rgba(167,139,250,0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <circle cx="256" cy="240" r="7" fill="#6ea8ff" stroke="#06080e" stroke-width="2"/>
-        <!-- 8 binary neighbor points (green=1, red=0) -->
-        <circle cx="256" cy="196" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="287" cy="209" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="300" cy="240" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="287" cy="271" r="5.5" fill="#34d399" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="256" cy="284" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="225" cy="271" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="212" cy="240" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
-        <circle cx="225" cy="209" r="5.5" fill="#f87171" stroke="#06080e" stroke-width="1.5"/>
-      </g>
-
-      <!-- Minimal algorithmic badge under mask -->
-      <text x="190" y="446" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#8b95a9" letter-spacing="1.2">MLBP · 8×8 · P=8 · R=1…6</text>
-    </svg>
+    <!-- Real 3D Human Head + Live MLBP Biometric Scanner -->
+    <div class="face-stage" data-a="fade" style="--i:3" aria-hidden="true">
+      <div class="face-frame">
+        <canvas id="heroHead" width="540" height="632"></canvas>
+        <span class="fc tl"></span><span class="fc tr"></span>
+        <span class="fc bl"></span><span class="fc br"></span>
+      </div>
+      <div class="face-meta">
+        <span class="dot"></span>
+        <span>MLBP · 8×8 · P=8 · R=1…6</span>
+        <b id="heroScanLbl">SCANNING</b>
+      </div>
+    </div>
 
     <h1 class="grad" data-a>BigBrother</h1>
     <div class="sub" data-a>Reconocimiento facial con Multiscale LBP.</div>
@@ -1017,6 +967,7 @@
 </div>
 <div id="lightbox"><img alt=""></div>
 
+<script src="resultados/head3d_data.js"></script>
 <script>
 (function () {
   var stage = document.getElementById("stage");
@@ -1116,6 +1067,7 @@
     runCounters(slides[n]);
     if (slides[n].querySelector("#mlbpCanvas")) drawMlbp();
     if (slides[n].querySelector("#iodSvg")) drawIod();
+    if (heroCtrl) heroCtrl.setActive(n === 0);
   }
   function next() { go(cur + 1); }
   function prev() { go(cur - 1); }
@@ -1347,6 +1299,392 @@
     document.getElementById("iodReadout").textContent =
       "IOD " + p.iod + " px  ·  TAR " + fmt(p.tar, 2) + " %  ·  FAR " + fmt(p.far, 3) + " %  ·  Rechazo detector " + fmt(p.fta, 1) + " %";
   }
+
+  // ================= 3D REAL HEAD + LIVE MLBP BIOMETRIC SCANNER =================
+  var heroCtrl = (function initHeroHead() {
+    var canvas = document.getElementById("heroHead");
+    var lbl = document.getElementById("heroScanLbl");
+    var D = window.HEAD3D_DATA;
+    if (!canvas || !D) return null;
+    var gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+    if (!gl) return null;
+
+    function b64Bytes(s) {
+      var bin = atob(s), out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    var posI16 = new Int16Array(b64Bytes(D.pos).buffer);
+    var posF32 = new Float32Array(posI16.length);
+    for (var i = 0; i < posI16.length; i++) posF32[i] = posI16[i] / 32767.0;
+
+    var nrmI8 = new Int8Array(b64Bytes(D.nrm).buffer);
+    var nrmF32 = new Float32Array(nrmI8.length);
+    for (var j = 0; j < nrmI8.length; j++) nrmF32[j] = nrmI8[j] / 127.0;
+
+    var uvU16 = new Uint16Array(b64Bytes(D.uv).buffer);
+    var uvF32 = new Float32Array(uvU16.length);
+    for (var k = 0; k < uvU16.length; k++) uvF32[k] = uvU16[k] / 65535.0;
+
+    var idxU16 = new Uint16Array(b64Bytes(D.idx).buffer);
+
+    function makeShader(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error("Shader error:", gl.getShaderInfoLog(sh));
+        return null;
+      }
+      return sh;
+    }
+    function makeProg(vsSrc, fsSrc) {
+      var p = gl.createProgram();
+      gl.attachShader(p, makeShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, makeShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        console.error("Program link error:", gl.getProgramInfoLog(p));
+        return null;
+      }
+      return p;
+    }
+
+    // Pass 1: Lit 3D laser-scanned human head to FBO
+    var progMesh = makeProg(
+      "attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUv;" +
+      "uniform mat4 uMvp; uniform mat3 uModel;" +
+      "varying vec3 vNrm; varying vec3 vLocal; varying vec2 vUv;" +
+      "void main(){" +
+      "  vNrm = normalize(uModel * aNrm);" +
+      "  vLocal = aPos;" +
+      "  vUv = aUv;" +
+      "  gl_Position = uMvp * vec4(aPos, 1.0);" +
+      "}",
+      "precision highp float;" +
+      "uniform sampler2D uTex; uniform float uTexReady;" +
+      "varying vec3 vNrm; varying vec3 vLocal; varying vec2 vUv;" +
+      "void main(){" +
+      "  float yFade = smoothstep(-0.48, -0.10, vLocal.y);" +
+      "  float shMask = smoothstep(-0.04, -0.26, vLocal.y);" +
+      "  float xFade = mix(1.0, smoothstep(0.58, 0.30, abs(vLocal.x)), shMask);" +
+      "  float alpha = yFade * xFade;" +
+      "  if (alpha < 0.015) discard;" +
+      "  vec3 N = normalize(vNrm);" +
+      "  vec3 V = vec3(0.0, 0.0, 1.0);" +
+      "  vec3 albedo = mix(vec3(0.76, 0.70, 0.68), texture2D(uTex, vUv).rgb, uTexReady);" +
+      "  float g = dot(albedo, vec3(0.299, 0.587, 0.114));" +
+      "  albedo = mix(albedo, vec3(g) * vec3(0.92, 0.96, 1.04), 0.18);" +
+      "  vec3 L1 = normalize(vec3(0.46, 0.40, 0.86));" +
+      "  vec3 L2 = normalize(vec3(-0.78, 0.10, 0.42));" +
+      "  float d2 = max(dot(N, L2), 0.0);" +
+      "  float wrap = max(0.0, (dot(N, L1) + 0.35) / 1.35);" +
+      "  vec3 H = normalize(L1 + V);" +
+      "  float spec = pow(max(dot(N, H), 0.0), 30.0) * 0.12;" +
+      "  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.7);" +
+      "  vec3 col = albedo * (vec3(0.16, 0.19, 0.25) + wrap * vec3(0.78, 0.77, 0.77) + d2 * vec3(0.20, 0.28, 0.42));" +
+      "  col += vec3(spec) * vec3(0.86, 0.94, 1.0);" +
+      "  col += rim * vec3(0.36, 0.74, 1.0) * 0.50;" +
+      "  gl_FragColor = vec4(clamp(col, 0.0, 0.98), alpha);" +
+      "}"
+    );
+
+    // Pass 2: Real-time nri_uniform P=8 Multiscale LBP + Biometric Scanner Bar
+    var progScan = makeProg(
+      "attribute vec2 aQuad; varying vec2 vUv;" +
+      "void main(){ vUv = aQuad * 0.5 + 0.5; gl_Position = vec4(aQuad, 0.0, 1.0); }",
+      "precision highp float;" +
+      "uniform sampler2D uScene; uniform vec2 uTexel; uniform float uScanY; uniform float uScanDir;" +
+      "varying vec2 vUv;" +
+      "float lumAt(vec2 uv){" +
+      "  vec4 s = texture2D(uScene, uv);" +
+      "  return dot(s.rgb, vec3(0.299, 0.587, 0.114)) * s.a;" +
+      "}" +
+      "float lbpNri(vec2 uv, float r){" +
+      "  float c = lumAt(uv) + 0.0004;" +
+      "  float d = r * 0.70710678;" +
+      "  float b0 = step(c, lumAt(uv + vec2( r,  0.0) * uTexel));" +
+      "  float b1 = step(c, lumAt(uv + vec2( d,   d) * uTexel));" +
+      "  float b2 = step(c, lumAt(uv + vec2(0.0,  r) * uTexel));" +
+      "  float b3 = step(c, lumAt(uv + vec2(-d,   d) * uTexel));" +
+      "  float b4 = step(c, lumAt(uv + vec2(-r,  0.0) * uTexel));" +
+      "  float b5 = step(c, lumAt(uv + vec2(-d,  -d) * uTexel));" +
+      "  float b6 = step(c, lumAt(uv + vec2(0.0, -r) * uTexel));" +
+      "  float b7 = step(c, lumAt(uv + vec2( d,  -d) * uTexel));" +
+      "  float ones = b0+b1+b2+b3+b4+b5+b6+b7;" +
+      "  float tr = abs(b0-b1)+abs(b1-b2)+abs(b2-b3)+abs(b3-b4)+abs(b4-b5)+abs(b5-b6)+abs(b6-b7)+abs(b7-b0);" +
+      "  if (tr > 2.5) return 1.0;" +
+      "  if (ones < 0.5) return 0.0;" +
+      "  if (ones > 7.5) return 57.0 / 58.0;" +
+      "  float st = 0.0;" +
+      "  if (b7 < 0.5 && b0 > 0.5) st = 0.0;" +
+      "  else if (b0 < 0.5 && b1 > 0.5) st = 1.0;" +
+      "  else if (b1 < 0.5 && b2 > 0.5) st = 2.0;" +
+      "  else if (b2 < 0.5 && b3 > 0.5) st = 3.0;" +
+      "  else if (b3 < 0.5 && b4 > 0.5) st = 4.0;" +
+      "  else if (b4 < 0.5 && b5 > 0.5) st = 5.0;" +
+      "  else if (b5 < 0.5 && b6 > 0.5) st = 6.0;" +
+      "  else st = 7.0;" +
+      "  return ((ones - 1.0) * 8.0 + 1.0 + st) / 58.0;" +
+      "}" +
+      "vec3 mlbpRamp(float t){" +
+      "  vec3 c0 = vec3(0.071, 0.110, 0.180);" +
+      "  vec3 c1 = vec3(0.220, 0.302, 0.373);" +
+      "  vec3 c2 = vec3(0.471, 0.624, 0.686);" +
+      "  vec3 c3 = vec3(0.718, 0.941, 1.000);" +
+      "  if (t < 0.33) return mix(c0, c1, t / 0.33);" +
+      "  if (t < 0.68) return mix(c1, c2, (t - 0.33) / 0.35);" +
+      "  return mix(c2, c3, (t - 0.68) / 0.32);" +
+      "}" +
+      "void main(){" +
+      "  vec4 sc = texture2D(uScene, vUv);" +
+      "  float edgeV = smoothstep(0.0, 0.07, vUv.x) * smoothstep(1.0, 0.93, vUv.x) * smoothstep(0.0, 0.06, vUv.y);" +
+      "  float headA = sc.a * edgeV;" +
+      "  vec3 baseCol = sc.rgb * 1.12;" +
+      "  vec3 outCol = baseCol;" +
+      "  float mask = smoothstep(uScanY - 0.007, uScanY + 0.007, vUv.y);" +
+      "  if (headA > 0.01 && mask > 0.001) {" +
+      "    float m1 = lbpNri(vUv, 2.2);" +
+      "    float m2 = lbpNri(vUv, 5.2);" +
+      "    float code = mix(m1, m2, 0.45);" +
+      "    vec3 lbpCol = mlbpRamp(code);" +
+      "    float shade = dot(sc.rgb, vec3(0.299, 0.587, 0.114));" +
+      "    lbpCol *= (0.76 + 0.36 * shade);" +
+      "    vec2 gUv = (vUv - vec2(0.14, 0.12)) / vec2(0.72, 0.78);" +
+      "    vec2 gCell = abs(fract(gUv * 8.0) - 0.5);" +
+      "    float gx = smoothstep(0.468, 0.50, gCell.x);" +
+      "    float gy = smoothstep(0.468, 0.50, gCell.y);" +
+      "    float inGrid = step(0.0, gUv.x) * step(gUv.x, 1.0) * step(0.0, gUv.y) * step(gUv.y, 1.0);" +
+      "    float grid = max(gx, gy) * inGrid;" +
+      "    lbpCol = mix(lbpCol, vec3(0.37, 0.92, 0.83), grid * 0.26);" +
+      "    outCol = mix(baseCol, lbpCol, mask);" +
+      "  }" +
+      "  float dy = vUv.y - uScanY;" +
+      "  float xBar = smoothstep(0.05, 0.16, vUv.x) * smoothstep(0.95, 0.84, vUv.x);" +
+      "  float barActive = smoothstep(0.05, 0.10, uScanY) * smoothstep(0.97, 0.91, uScanY);" +
+      "  float core = exp(-abs(dy) * 280.0) * xBar * barActive;" +
+      "  float trail = exp(-abs(dy) * 30.0) * (0.45 + 0.55 * step(0.0, dy * uScanDir)) * xBar * barActive;" +
+      "  float hitBoost = 0.55 + 0.95 * headA;" +
+      "  vec3 beamCol = vec3(0.32, 0.86, 0.96) * trail * 0.65 * hitBoost + vec3(0.84, 0.99, 1.0) * core * 1.15 * hitBoost;" +
+      "  float beamA = clamp((core * 0.95 + trail * 0.42) * hitBoost, 0.0, 1.0);" +
+      "  float finalA = clamp(headA + beamA * (1.0 - headA), 0.0, 1.0);" +
+      "  vec3 finalCol = (headA > 0.001) ? (outCol + beamCol) : (beamCol / max(beamA, 0.001));" +
+      "  gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), finalA);" +
+      "}"
+    );
+    if (!progMesh || !progScan) return null;
+
+    // Upload mesh buffers
+    function makeBuf(target, data) {
+      var b = gl.createBuffer();
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+      return b;
+    }
+    var bPos = makeBuf(gl.ARRAY_BUFFER, posF32);
+    var bNrm = makeBuf(gl.ARRAY_BUFFER, nrmF32);
+    var bUv  = makeBuf(gl.ARRAY_BUFFER, uvF32);
+    var bIdx = makeBuf(gl.ELEMENT_ARRAY_BUFFER, idxU16);
+    var bQuad = makeBuf(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+
+    // Upload color texture from offline base64 data URI (no CORS taint on file://)
+    var skinTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, skinTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([190, 178, 172, 255]));
+    var texReady = 0.0;
+    var texImg = new Image();
+    texImg.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, skinTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texImg);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      texReady = 1.0;
+    };
+    texImg.src = D.tex;
+
+    // Offscreen FBO for Pass 1
+    var W = canvas.width, H = canvas.height;
+    var fbo = gl.createFramebuffer();
+    var fboTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var rbo = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rbo);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // Uniform/Attribute locations
+    var locM = {
+      pos: gl.getAttribLocation(progMesh, "aPos"),
+      nrm: gl.getAttribLocation(progMesh, "aNrm"),
+      uv:  gl.getAttribLocation(progMesh, "aUv"),
+      mvp: gl.getUniformLocation(progMesh, "uMvp"),
+      mod: gl.getUniformLocation(progMesh, "uModel"),
+      tex: gl.getUniformLocation(progMesh, "uTex"),
+      rdy: gl.getUniformLocation(progMesh, "uTexReady")
+    };
+    var locS = {
+      quad: gl.getAttribLocation(progScan, "aQuad"),
+      sc:   gl.getUniformLocation(progScan, "uScene"),
+      txl:  gl.getUniformLocation(progScan, "uTexel"),
+      sy:   gl.getUniformLocation(progScan, "uScanY"),
+      sd:   gl.getUniformLocation(progScan, "uScanDir")
+    };
+
+    // Compact 4x4 matrix math (column-major)
+    function mul4(a, b) {
+      var o = new Float32Array(16);
+      for (var c = 0; c < 4; c++) {
+        for (var r = 0; r < 4; r++) {
+          o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+        }
+      }
+      return o;
+    }
+    function persp(fovRad, aspect, near, far) {
+      var f = 1.0 / Math.tan(fovRad * 0.5), nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+    var proj = persp(33 * Math.PI / 180, W / H, 0.2, 12.0);
+
+    function smoothstep(e0, e1, x) {
+      var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    var active = false, rafId = 0, startMs = 0, lastPhase = "";
+
+    function renderAt(sec) {
+      // Smooth 3D yaw + gentle pitch rotation so the real face continuously turns in 3D
+      var yaw = Math.sin(sec * 0.62 + 0.35) * 0.88;
+      var pitch = Math.sin(sec * 0.38) * 0.08 - 0.04;
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+      // Rotation matrix R = Rx(pitch) * Ry(yaw)
+      var r00 = cy,      r01 = 0,  r02 = sy;
+      var r10 = sp * sy, r11 = cp, r12 = -sp * cy;
+      var r20 = -cp * sy, r21 = sp, r22 = cp * cy;
+
+      // Model-View: translate head slightly down so nose/eyes sit dead-center, camera at z = 2.68
+      var mv = new Float32Array([
+        r00, r10, r20, 0,
+        r01, r11, r21, 0,
+        r02, r12, r22, 0,
+        0.0, -0.22, -2.68, 1
+      ]);
+      var mvp = mul4(proj, mv);
+      var rot3 = new Float32Array([r00, r10, r20, r01, r11, r21, r02, r12, r22]);
+
+      // Scanner bar cycle (7.2s): starts mid-scan (~48%) so Cover immediately shows the split effect
+      var cyc = ((sec + 1.45) % 7.2) / 7.2;
+      var scanY, scanDir, phaseTxt;
+      if (cyc < 0.42) {
+        var u = smoothstep(0.0, 0.42, cyc);
+        scanY = 0.96 - u * 0.90; // sweeping DOWN -> applying MLBP mask
+        scanDir = 1.0;
+        phaseTxt = "MLBP · SCAN ↓";
+      } else if (cyc < 0.50) {
+        scanY = 0.06;
+        scanDir = 1.0;
+        phaseTxt = "MLBP MASK";
+      } else if (cyc < 0.92) {
+        var v = smoothstep(0.50, 0.92, cyc);
+        scanY = 0.06 + v * 0.90; // sweeping UP -> removing MLBP mask
+        scanDir = -1.0;
+        phaseTxt = "3D SCAN · ↑";
+      } else {
+        scanY = 0.96;
+        scanDir = -1.0;
+        phaseTxt = "MODELO 3D";
+      }
+      if (lbl && phaseTxt !== lastPhase) { lbl.textContent = phaseTxt; lastPhase = phaseTxt; }
+
+      // ---- Pass 1: Render 3D head to FBO ----
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, W, H);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      gl.useProgram(progMesh);
+      gl.uniformMatrix4fv(locM.mvp, false, mvp);
+      gl.uniformMatrix3fv(locM.mod, false, rot3);
+      gl.uniform1f(locM.rdy, texReady);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, skinTex);
+      gl.uniform1i(locM.tex, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+      gl.enableVertexAttribArray(locM.pos);
+      gl.vertexAttribPointer(locM.pos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bNrm);
+      gl.enableVertexAttribArray(locM.nrm);
+      gl.vertexAttribPointer(locM.nrm, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bUv);
+      gl.enableVertexAttribArray(locM.uv);
+      gl.vertexAttribPointer(locM.uv, 2, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+      gl.drawElements(gl.TRIANGLES, D.iCount, gl.UNSIGNED_SHORT, 0);
+
+      // ---- Pass 2: Composite real head + live MLBP mask + scanner bar ----
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, W, H);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.useProgram(progScan);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fboTex);
+      gl.uniform1i(locS.sc, 0);
+      gl.uniform2f(locS.txl, 1.0 / W, 1.0 / H);
+      gl.uniform1f(locS.sy, scanY);
+      gl.uniform1f(locS.sd, scanDir);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bQuad);
+      gl.enableVertexAttribArray(locS.quad);
+      gl.vertexAttribPointer(locS.quad, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    function loop(now) {
+      if (!active) return;
+      if (!startMs) startMs = now;
+      var sec = reduceMotion ? 0.0 : (now - startMs) * 0.001;
+      renderAt(sec);
+      if (!reduceMotion) rafId = requestAnimationFrame(loop);
+    }
+
+    return {
+      setActive: function (on) {
+        active = !!on;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        if (active) rafId = requestAnimationFrame(loop);
+      }
+    };
+  })();
 
   // Start
   var start = parseInt((location.hash || "#1").slice(1), 10);
