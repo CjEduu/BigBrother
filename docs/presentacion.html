@@ -548,7 +548,51 @@
     border: 1px solid currentColor; text-align: center;
   }
 
-  /* 20. End */
+  /* 19-20. External Audit (Grupo CJAR) */
+  .aud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .aud-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
+    border-top: 3px solid var(--warn);
+  }
+  .aud-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .aud-h .ttl { display: flex; align-items: center; gap: 10px; }
+  .aud-id {
+    font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--warn);
+    padding: 3px 9px; border-radius: 8px; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.4);
+  }
+  .aud-h h3 { font-size: 18px; margin: 0; color: #fff; }
+  .aud-loc { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .aud-p { font-size: 14.5px; color: #cfd6e4; line-height: 1.45; }
+  .aud-p b { color: #fff; }
+  .aud-poc {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 12px; background: rgba(4,7,14,0.62); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12.5px;
+  }
+  .aud-poc .st { display: flex; flex-direction: column; gap: 3px; }
+  .aud-poc .st > span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .aud-poc .arw { font-size: 18px; color: var(--warn); font-weight: 700; }
+  .aud-matiz { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .aud-fix {
+    margin-top: auto; padding: 10px 13px; border-radius: 10px;
+    background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.28);
+    font-size: 13.5px; color: #d5f9ea; line-height: 1.4;
+  }
+  .aud-fix b { color: var(--ok); }
+  .aud-foot {
+    margin-top: 16px; padding: 12px 18px; border-radius: 12px;
+    background: rgba(110,168,255,0.07); border-left: 3px solid var(--blue);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font-size: 14px; color: #cfd6e4;
+  }
+  .aud-foot .meta { font-family: var(--mono); font-size: 12px; color: var(--blue); white-space: nowrap; }
+  .aud-list .atk-row { grid-template-columns: 58px 235px 1fr 122px; padding: 13px 18px; gap: 16px; }
+  .aud-list .atk-name small { display: block; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .aud-list .atk-desc { font-size: 14px; line-height: 1.42; }
+  .aud-list .atk-desc .fix-inline { color: var(--ok); font-weight: 600; }
+
+  /* 22. End */
   .end { justify-content: center; align-items: center; text-align: center; }
   .end h1 { font-size: 120px; }
   .docs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 50px; width: 100%; text-align: left; }
@@ -1285,7 +1329,91 @@
     </div>
   </section>
 
-  <!-- ============ 19 · FORTALEZAS ============ -->
+  <!-- ============ 19 · AUDITORÍA EXTERNA (1/2) · INTEGRIDAD Y ORIGEN ============ -->
+  <section class="slide">
+    <h2 data-a>Auditoría externa · Integridad y origen</h2>
+    <p class="lead" data-a style="max-width:none">Auditoría del <b>Grupo CJAR</b> (rev. <code>6a03b45</code>): 7 hallazgos (4 media · 3 baja), 2 con suplantación reproducible.</p>
+    <div class="body">
+      <div class="aud-grid">
+        <div class="aud-card" data-a="left">
+          <div class="aud-h">
+            <div class="ttl"><span class="aud-id">H1</span><div><h3>Arranque vacío sin BD ni estado</h3><div class="aud-loc">bigbrother/security.py · L126–140</div></div></div>
+            <span class="tag c-warn">Media</span>
+          </div>
+          <p class="aud-p"><code>check_db</code> solo falla si falta el CSV <b>y</b> sobrevive <code>keys/db.state</code>. Al borrar ambos (dejando <code>master.key</code>), arranca con <b>0 identidades</b> y permite reocupar la cuenta.</p>
+          <div class="aud-poc">
+            <div class="st"><span>Antes (poc_h1.log)</span><b>50 id. · verif: <span class="c-ok">false</span></b></div>
+            <div class="arw">→</div>
+            <div class="st"><span>Tras rm + re-alta</span><b>Keanu = Vinícius: <span class="c-err">true</span></b></div>
+          </div>
+          <div class="aud-matiz">Exige escritura en <code>keys/</code> (ya asumido en V1), pero matiza «sin regeneración silenciosa».</div>
+          <div class="aud-fix"><b>Cierre:</b> inicializar BD vacía solo por comando admin y bloquear el arranque si falta <code>db.state</code>.</div>
+        </div>
+
+        <div class="aud-card" data-a="right">
+          <div class="aud-h">
+            <div class="ttl"><span class="aud-id">H5</span><div><h3>Fotos de origen fuera del HMAC</h3><div class="aud-loc">dataset.py · build_db.py · system.py</div></div></div>
+            <span class="tag c-warn">Media</span>
+          </div>
+          <p class="aud-p">El HMAC protege CSV y modelos, pero <b>no</b> <code>data/fotos/</code>. Al reconstruir con <code>construir_bd --force</code>, <code>_inscribir_admin</code> omite deduplicación y acepta fotos inyectadas.</p>
+          <div class="aud-poc">
+            <div class="st"><span>Antes (poc_h5.log)</span><b>54 pl. · 1:1 <span class="c-ok">false</span></b></div>
+            <div class="arw">→</div>
+            <div class="st"><span>+foto Keanu + --force</span><b>55 pl. · 1:1 <span class="c-err">true</span></b></div>
+          </div>
+          <div class="aud-matiz">Exige modificar <code>data/fotos/</code> y forzar rebuild; 1:N sigue dando <code>keanu_reeves</code>.</div>
+          <div class="aud-fix"><b>Cierre:</b> exigir manifiesto firmado de fotos e identidades antes de reconstruir la base.</div>
+        </div>
+      </div>
+
+      <div class="aud-foot" data-a>
+        <span><b>Conclusión clave:</b> el HMAC asegura coherencia del CSV, pero no garantiza la autenticidad del origen ni impide un borrado conjunto de BD + estado.</span>
+        <span class="meta">Grupo CJAR · 50 id. · 54 pl.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 20 · AUDITORÍA EXTERNA (2/2) · CARGA, API Y ROBUSTEZ ============ -->
+  <section class="slide">
+    <h2 data-a>Auditoría externa · Carga, API y robustez</h2>
+    <p class="lead" data-a style="max-width:none">Otros cinco hallazgos del <b>Grupo CJAR</b>: dos de memoria en carga y tres de API, filtro y atomicidad.</p>
+    <div class="body">
+      <div class="atk-list aud-list">
+        <div class="atk-row" style="--sev:var(--warn)" data-a="right">
+          <div class="atk-id">H2</div>
+          <div class="atk-name">Plantillas sin límite<small>__main__.py · L24–28</small></div>
+          <div class="atk-desc"><code>_load_template</code> lee antes de validar: un <code>.npy</code> de 50M <code>float64</code> ocupó <b>381 MiB</b> en 0,14 s (sin caída). <span class="fix-inline">Cierre:</span> validar tamaño y forma antes de cargar.</div>
+          <div class="atk-pill c-warn">Media</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--warn)" data-a="right">
+          <div class="atk-id">H6</div>
+          <div class="atk-name">Límite de píxeles<small>imageio.py · L16–31</small></div>
+          <div class="atk-desc">OpenCV decodifica antes que Pillow (cuyo corte real es 72 Mpx): PNG 144 Mpx (0,43 MiB) → <b>412 MiB</b>. <span class="fix-inline">Cierre:</span> leer dimensiones en cabecera antes de decodificar.</div>
+          <div class="atk-pill c-warn">Media</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--blue)" data-a="right">
+          <div class="atk-id">H3</div>
+          <div class="atk-name">4 estados observables<small>__main__.py / CLI</small></div>
+          <div class="atk-desc"><code>verificar_t</code> y JSON distinguen <code>InvalidInput</code>, <code>NoFaceDetected</code>, <code>False</code> y <code>True</code> (amplía A2/V9). <span class="fix-inline">Cierre:</span> dejar el motivo solo en logs internos.</div>
+          <div class="atk-pill c-blue">Baja</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--blue)" data-a="right">
+          <div class="atk-id">H4</div>
+          <div class="atk-name">Sintéticas vs Faceness<small>matcher.py · Dirichlet</small></div>
+          <div class="atk-desc"><b>120/160</b> histogramas Dirichlet pasan el filtro de caras, pero <b>0/160</b> superan el umbral <code>0,2172</code> (máx. 0,216). Demuestra empíricamente V14.</div>
+          <div class="atk-pill c-blue">Baja</div>
+        </div>
+        <div class="atk-row" style="--sev:var(--blue)" data-a="right">
+          <div class="atk-id">H7</div>
+          <div class="atk-name">Guardado en 2 pasos<small>database.py · estático</small></div>
+          <div class="atk-desc"><code>_save</code> escribe CSV y luego <code>db.state</code> por separado; un corte intermedio podría provocar <code>IntegrityError</code>. <span class="fix-inline">Cierre:</span> guardado transaccional / versionado.</div>
+          <div class="atk-pill c-blue">Baja</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 21 · FORTALEZAS ============ -->
   <section class="slide">
     <h2 data-a>Lo que sí resiste</h2>
     <div class="body">
@@ -1300,7 +1428,7 @@
     </div>
   </section>
 
-  <!-- ============ 20 · CIERRE ============ -->
+  <!-- ============ 22 · CIERRE ============ -->
   <section class="slide end">
     <h1 class="grad" data-a>Gracias</h1>
     <p class="lead" data-a style="margin:20px auto 0;text-align:center">¿Preguntas?</p>
@@ -1312,7 +1440,7 @@
     </div>
   </section>
 
-  <!-- ============ 21 · DEMO REAL EN VIVO ============ -->
+  <!-- ============ 23 · DEMO REAL EN VIVO ============ -->
   <section class="slide demo-slide" id="demoSlide">
     <div class="demo-top">
       <h2>Demo en vivo · Pipeline real</h2>
@@ -1457,7 +1585,7 @@
 
 <div id="progress"></div>
 <div id="brand">BigBrother · MLBP</div>
-<button id="counter" title="Índice de diapositivas (O)"><b>01</b> / 21</button>
+<button id="counter" title="Índice de diapositivas (O)"><b>01</b> / 23</button>
 <div id="navbtns"><button id="bPrev" aria-label="Anterior" title="Anterior (←)">←</button><button id="bNext" aria-label="Siguiente" title="Siguiente (→)">→</button></div>
 <div id="overview" aria-hidden="true">
   <div class="ov-head">
